@@ -1,0 +1,23 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Adaption Labs datasets (keep locally)
+simulator/adaption_dataset.jsonl
+simulator/adaption_dataset_clean.jsonl
+simulator/adaption_dataset_invalid.jsonl
+
+# Runtime predictions and reports
+simulator/analyzer_predictions.jsonl
+simulator/evaluation_report.json
+
+# Logs
+*.log
