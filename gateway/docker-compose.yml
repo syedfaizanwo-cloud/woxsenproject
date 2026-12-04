@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: agentlock-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: agentlock
+      POSTGRES_USER: agentlock
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in gateway/.env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentlock -d agentlock"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: agentlock-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  opa:
+    image: openpolicyagent/opa:1.4.2
+    container_name: agentlock-opa
+    restart: unless-stopped
+    command:
+      - run
+      - --server
+      - --addr=0.0.0.0:8181
+      - /policy
+    ports:
+      - "8181:8181"
+    volumes:
+      - ./policies:/policy:ro
+
+volumes:
+  postgres_data:
+  redis_data:

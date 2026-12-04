@@ -1,0 +1,49 @@
+# Environment variables and secrets
+.env
+.env.*
+
+# Allow example configuration
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# AI model files
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.bin
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary normalizer work
+scripts/normalize_datasets_backup.py
+scripts/normalize_datasets_candidate.py
+scripts/inspect_normalizer.py
+scripts/inspect_rejected.py
+
+# Generated and partially validated outputs
+datasets/normalized/
+datasets/validated/
+datasets/splits/
