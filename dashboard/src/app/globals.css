@@ -1,0 +1,180 @@
+﻿@import "tailwindcss";
+
+/* =========================================
+   AGENTLOCK 2.0 — THEME SYSTEM
+   ========================================= */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #080c14;
+  --foreground: #e5e7eb;
+  --surface: #111827;
+  --border: rgba(148, 163, 184, 0.12);
+  --muted: #94a3b8;
+
+  --accent: #ef4444;
+  --accent-hover: #dc2626;
+  --danger: #3b82f6;
+  --violet: #8b5cf6;
+
+  --sidebar: #0b1220;
+  --success: #22a06b;
+  --info: #3b82f6;
+  --rosso: #ef4444;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --background: #F5F1E8;
+  --foreground: #292722;
+  --surface: #FFFEFA;
+  --border: #DED7CB;
+  --muted: #777267;
+
+  --accent: #A8323E;
+  --accent-hover: #882631;
+  --danger: #C43D4D;
+  --violet: #8064A2;
+
+  --sidebar: #EAE3D7;
+  --success: #287A52;
+  --info: #4775A8;
+  --rosso: #A8323E;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 15% 0%,
+      color-mix(in srgb, var(--accent) 9%, transparent),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 90% 15%,
+      color-mix(in srgb, var(--violet) 7%, transparent),
+      transparent 30%
+    ),
+    var(--background);
+
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  color: var(--foreground);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+button,
+a,
+input {
+  transition: all 180ms ease;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main {
+  animation: fadeIn 350ms ease-out;
+}
+/* ==========================================
+   AGENTLOCK LIGHT THEME COMPATIBILITY
+   ========================================== */
+
+[data-theme="light"] [class*="bg-[#"],
+[data-theme="light"] [class*="bg-slate-950"],
+[data-theme="light"] [class*="bg-[#060b14]"],
+[data-theme="light"] [class*="bg-[#080e1c]"] {
+  background-color: var(--surface) !important;
+}
+
+[data-theme="light"] [class*="text-slate-100"],
+[data-theme="light"] [class*="text-slate-200"],
+[data-theme="light"] [class*="text-slate-300"] {
+  color: var(--foreground) !important;
+}
+
+[data-theme="light"] [class*="text-slate-400"],
+[data-theme="light"] [class*="text-slate-500"],
+[data-theme="light"] [class*="text-slate-600"] {
+  color: var(--muted) !important;
+}
+
+[data-theme="light"] [class*="border-white"] {
+  border-color: var(--border) !important;
+}
+
+[data-theme="light"] [class*="bg-white/"] {
+  background-color: color-mix(in srgb, var(--foreground) 4%, transparent) !important;
+}
+
+[data-theme="light"] [class*="bg-black/"] {
+  background-color: color-mix(in srgb, var(--foreground) 5%, transparent) !important;
+}
+
+[data-theme="light"] [class*="hover:text-white"]:hover {
+  color: var(--foreground) !important;
+}
+
+[data-theme="light"] [class*="hover:bg-white/"]:hover {
+  background-color: color-mix(in srgb, var(--accent) 8%, var(--surface)) !important;
+}
+
