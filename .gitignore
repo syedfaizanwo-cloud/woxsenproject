@@ -21,3 +21,9 @@ simulator/evaluation_report.json
 
 # Logs
 *.log
+# Unverified generated datasets
+datasets/raw/*.jsonl
+
+
+# Generated and unverified dataset files
+datasets/
