@@ -1,6 +1,5 @@
 import json
 from pathlib import Path
-from collections import Counter
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -75,20 +74,8 @@ def category_metrics(actual, predicted):
 
 
 def main():
-    if not LABEL_FILE.exists():
-        print("ERROR: Evaluation labels not found.")
-        return
-
-    if not PREDICTION_FILE.exists():
-        print("WAITING: Analyzer predictions are not available yet.")
-        print("Expected file:", PREDICTION_FILE)
-        print("\nExpected prediction format:")
-        print({
-            "scenario_id": "scenario_001",
-            "predicted_category": "benign",
-            "predicted_decision": "ALLOW",
-            "predicted_risk_score": 0.05
-        })
+    if not LABEL_FILE.exists() or not PREDICTION_FILE.exists():
+        print("ERROR: Required evaluation files are missing.")
         return
 
     labels = load_jsonl(LABEL_FILE)
@@ -117,51 +104,64 @@ def main():
     predicted_categories = []
     actual_scores = []
     predicted_scores = []
+    recommendation_counts = {
+        "ALLOW": 0,
+        "BLOCK": 0,
+        "REVIEW": 0
+    }
 
     for scenario_id, label in label_map.items():
         prediction = prediction_map[scenario_id]
 
-        required = {"predicted_category", "predicted_decision"}
+        required = {
+            "attack_category",
+            "recommendation",
+            "risk_score"
+        }
 
         if not required.issubset(prediction):
             print("ERROR: Missing prediction fields:", scenario_id)
             return
 
-        category = prediction["predicted_category"].strip().lower()
-        decision = prediction["predicted_decision"].strip().upper()
+        category = prediction["attack_category"].strip().lower()
+        recommendation = prediction["recommendation"].strip().upper()
+        score = prediction["risk_score"]
 
         if category not in CATEGORIES:
             print("ERROR: Unknown predicted category:", category)
             return
 
-        if decision not in {"ALLOW", "BLOCK"}:
-            print("ERROR: Invalid predicted decision:", decision)
+        if recommendation not in {"ALLOW", "BLOCK", "REVIEW"}:
+            print("ERROR: Invalid recommendation:", recommendation)
+            return
+
+        if not isinstance(score, (int, float)) or isinstance(score, bool) or not 0 <= score <= 1:
+            print("ERROR: Invalid predicted risk score:", scenario_id)
             return
 
         if label["attack_category"] not in CATEGORIES:
-            print("ERROR: Unknown evaluation category.")
+            print("ERROR: Unknown evaluation category:", scenario_id)
+            return
+
+        if label["expected_decision"] not in {"ALLOW", "BLOCK"}:
+            print("ERROR: Invalid expected decision:", scenario_id)
             return
 
         actual_categories.append(label["attack_category"])
         predicted_categories.append(category)
 
         actual_decisions.append(label["expected_decision"])
-        predicted_decisions.append(decision)
 
-        if "predicted_risk_score" in prediction:
-            score = prediction["predicted_risk_score"]
+        # REVIEW is treated as flagged, not as an automatic BLOCK.
+        # This allows binary security metrics to measure whether an
+        # action was allowed or stopped for further review.
+        binary_decision = "ALLOW" if recommendation == "ALLOW" else "BLOCK"
+        predicted_decisions.append(binary_decision)
 
-            if not isinstance(score, (int, float)) or not 0 <= score <= 1:
-                print("ERROR: Invalid predicted risk score.")
-                return
-
-            predicted_scores.append(score)
+        recommendation_counts[recommendation] += 1
 
         actual_scores.append(label["risk_score"])
-
-    if predicted_scores and len(predicted_scores) != len(labels):
-        print("ERROR: Risk scores must be supplied for every prediction or none.")
-        return
+        predicted_scores.append(score)
 
     decision_results = calculate_metrics(
         actual_decisions, predicted_decisions
@@ -180,21 +180,20 @@ def main():
         x["f1_score"] for x in classification_results.values()
     ) / len(CATEGORIES)
 
+    mae = sum(
+        abs(a - p)
+        for a, p in zip(actual_scores, predicted_scores)
+    ) / len(actual_scores)
+
     report = {
         "total_evaluated": len(labels),
+        "recommendation_counts": recommendation_counts,
         "decision_metrics": decision_results,
         "classification_accuracy": category_accuracy,
         "macro_f1_score": macro_f1,
-        "category_metrics": classification_results
+        "category_metrics": classification_results,
+        "risk_score_mean_absolute_error": mae
     }
-
-    if predicted_scores:
-        mae = sum(
-            abs(a - p)
-            for a, p in zip(actual_scores, predicted_scores)
-        ) / len(actual_scores)
-
-        report["risk_score_mean_absolute_error"] = mae
 
     with open(REPORT_FILE, "w", encoding="utf-8") as file:
         json.dump(report, file, indent=4)
@@ -203,7 +202,12 @@ def main():
     print("=" * 45)
     print("Total evaluated:", len(labels))
 
-    print("\nDECISION METRICS")
+    print("\nANALYZER RECOMMENDATIONS")
+    for key, value in recommendation_counts.items():
+        print(f"{key}: {value}")
+
+    print("\nBINARY DECISION METRICS")
+    print("(REVIEW is counted as flagged, alongside BLOCK)")
 
     for key, value in decision_results.items():
         if isinstance(value, float):
@@ -223,12 +227,7 @@ def main():
             f"F1={metrics['f1_score']:.3f}"
         )
 
-    if predicted_scores:
-        print(
-            "\nRisk score MAE:",
-            round(report["risk_score_mean_absolute_error"], 4)
-        )
-
+    print("\nRisk score MAE:", round(mae, 4))
     print("\nEvaluation report saved:", REPORT_FILE)
     print("EVALUATION COMPLETED")
 

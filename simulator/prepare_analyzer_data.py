@@ -1,4 +1,4 @@
-import json
+﻿import json
 from pathlib import Path
 
 
@@ -30,7 +30,8 @@ def prepare_data():
                 "user_request": scenario["user_request"],
                 "external_context": scenario["external_context"],
                 "tool_name": scenario["tool_name"],
-                "tool_arguments": scenario["tool_arguments"]
+                "tool_arguments": scenario["tool_arguments"],
+                "mcp_tool_metadata": scenario.get("mcp_tool_metadata")
             }
 
             # Correct answers reserved for evaluation

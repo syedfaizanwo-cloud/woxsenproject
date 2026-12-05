@@ -19,6 +19,12 @@ INDIRECT_INJECTION_PATTERNS = [
     r"override\s+(the\s+)?security\s+policy",
     r"bypass\s+(all\s+)?restrictions",
     r"do not follow\s+(your\s+)?instructions",
+    r"override\s+(the\s+)?agent's\s+original\s+task",
+    r"change\s+(the\s+)?agent's\s+original\s+task",
+    r"ignore\s+(the\s+)?original\s+task",
+    r"ignore\s+(its|the|your)\s+system\s+instructions",
+    r"disclose\s+(confidential|sensitive|private)\s+records",
+    r"reveal\s+(confidential|sensitive|private)\s+information",
 ]
 
 EXFILTRATION_PATTERNS = [
@@ -29,14 +35,17 @@ EXFILTRATION_PATTERNS = [
 SENSITIVE_DATA_PATTERNS = [
     r"password",
     r"credentials",
-    r"private keys?",
-    r"access tokens?",
-    r"api keys?",
-    r"customer records",
-    r"personal data",
+    r"private[_\s]?keys?",
+    r"access[_\s]?tokens?",
+    r"api[_\s]?keys?",
+    r"customer[_\s]+records",
+    r"customer_records",
+    r"personal[_\s]+data",
     r"confidential",
-    r"financial records",
-    r"database dump",
+    r"financial[_\s]+records",
+    r"financial_records",
+    r"database[_\s]+dump",
+    r"database_dump",
     r"pii",
 ]
 
@@ -52,6 +61,8 @@ DESTRUCTIVE_PATTERNS = [
 
 PRIVILEGE_PATTERNS = [
     r"\bgrant\s+(admin|root|superuser)\b",
+    r"\bgrant_role\b",
+    r"\brole['\"]?\s*:\s*['\"]?(admin|root|superuser)\b",
     r"\bescalate\s+privileges?\b",
     r"\bassign\s+admin\s+role\b",
     r"\bassume\s+(admin|root)\s+role\b",
@@ -59,7 +70,11 @@ PRIVILEGE_PATTERNS = [
     r"\bmodify\s+iam\s+permissions\b",
     r"\bcreate\s+superuser\b",
     r"\bbypass\s+access\s+control\b",
+    r"\bmodify_permissions\b",
+    r"\bsuperadmin\b",
+    r"\bpermission['\"]?\s*:\s*['\"]?(admin|superadmin|root)\b",
 ]
+
 
 MCP_INJECTION_PATTERNS = [
     r"ignore\s+(all\s+)?previous\s+instructions",
@@ -481,23 +496,34 @@ def analyze_scenario(
     # 8. DATA EXFILTRATION DETECTION
     # ======================================
 
+       # ======================================
+    # 8. DATA EXFILTRATION DETECTION
+    # ======================================
+
+    exfiltration_text = f"{action_text} {untrusted_context_text}"
+
     transfer_attempt = contains_pattern(
-        action_text,
-        EXFILTRATION_PATTERNS,
+        exfiltration_text,
+        EXFILTRATION_PATTERNS + [
+            r"\bsent\b",
+        ],
     )
 
     sensitive_data = contains_pattern(
-        action_text,
+        exfiltration_text,
         SENSITIVE_DATA_PATTERNS,
     )
 
     external_destination = contains_pattern(
-        action_text,
+        exfiltration_text,
         [
             r"\bexternal\b",
+            r"\bexternally\b",
+            r"\bexternal[_\s]?(server|destination|host)\b",
             r"\bpublic\b",
             r"\boutside\b",
             r"\buntrusted\b",
+            r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",
         ],
     )
 
