@@ -30,10 +30,10 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-white/[0.08] bg-[#0a1020] p-5">
+    <aside className="dashboard-sidebar sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-white/[0.08] bg-[#0a1020] p-5">
       
-      <div className="mb-10 flex items-center gap-3 px-1">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.04]">
+      <div className="dashboard-brand mb-10 flex items-center gap-3 px-1">
+        <div className="dashboard-brand-mark flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.04]">
           <ShieldCheck className="h-5 w-5 text-sky-400" strokeWidth={1.6} />
         </div>
 
@@ -47,13 +47,13 @@ export default function Sidebar() {
         </div>
       </div>
 
-      <div className="mb-4 px-3">
+      <div className="dashboard-nav-section mb-4 px-3">
         <p className="text-[11px] font-medium text-gray-500">
           Security Operations
         </p>
       </div>
 
-      <nav className="flex-1 space-y-1">
+      <nav className="dashboard-navigation flex-1 space-y-1">
         {navigation.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
@@ -62,6 +62,7 @@ export default function Sidebar() {
             <Link
               key={item.name}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               className={`group relative flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors duration-150 ${
                 isActive
                   ? "border border-white/[0.09] bg-white/[0.06] font-medium text-white"
@@ -83,7 +84,7 @@ export default function Sidebar() {
           );
         })}
 
-        <div className="!mt-7 mb-3 px-3">
+        <div className="dashboard-nav-section !mt-7 mb-3 px-3">
           <p className="text-[11px] font-medium text-gray-500">
             Configuration
           </p>
@@ -91,6 +92,7 @@ export default function Sidebar() {
 
         <Link
           href="/settings"
+          aria-current={pathname === "/settings" ? "page" : undefined}
           className={`group flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors duration-150 ${
             pathname === "/settings"
               ? "border-white/[0.09] bg-white/[0.06] font-medium text-white"
@@ -102,14 +104,14 @@ export default function Sidebar() {
         </Link>
       </nav>
 
-      <div className="mb-4 rounded-xl border border-white/[0.09] bg-white/[0.025] p-4">
+      <div className="dashboard-status mb-4 rounded-xl border border-white/[0.09] bg-white/[0.025] p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="flex h-2.5 w-2.5 items-center justify-center">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
             </span>
             <span className="text-xs font-medium text-gray-300">
-              Dashboard ready
+              Security console
             </span>
           </div>
         </div>
@@ -119,7 +121,7 @@ export default function Sidebar() {
         </p>
       </div>
 
-      <div className="border-t border-white/[0.07] pt-4">
+      <div className="dashboard-footer border-t border-white/[0.07] pt-4">
         <Link
           href="/landing"
           className="mb-4 flex items-center justify-between rounded-lg border border-white/[0.09] px-3 py-2.5 text-xs font-medium text-gray-400 transition hover:text-white"
@@ -137,5 +139,3 @@ export default function Sidebar() {
     </aside>
   );
 }
-
-

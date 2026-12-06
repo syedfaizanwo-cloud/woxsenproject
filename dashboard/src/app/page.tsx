@@ -13,7 +13,6 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import Loader from "@/components/ui/loader";
-import { login } from "@/lib/session";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -24,7 +23,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
+  function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
 
@@ -35,17 +34,11 @@ export default function LoginPage() {
 
     setLoading(true);
 
-    try {
-      await login(email.trim(), password);
+    sessionStorage.setItem("agentlock-demo-auth", "true");
+
+    setTimeout(() => {
       router.push("/overview");
-    } catch (loginError) {
-      setError(
-        loginError instanceof Error
-          ? loginError.message
-          : "Unable to sign in. Please try again."
-      );
-      setLoading(false);
-    }
+    }, 3000);
   }
 
   return (
@@ -165,7 +158,7 @@ export default function LoginPage() {
                 </div>
 
                 {error && (
-                  <p role="alert" className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+                  <p className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-400">
                     {error}
                   </p>
                 )}

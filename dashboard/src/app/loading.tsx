@@ -11,17 +11,17 @@ import {
   Fingerprint,
 } from "lucide-react";
 
-const statuses = [
-  "Initializing security gateway...",
-  "Scanning agent permissions...",
-  "Analyzing threat intelligence...",
-  "Verifying security protocols...",
-  "Establishing secure environment...",
-];
-
 export default function Loading() {
   const [progress, setProgress] = useState(0);
   const [statusIndex, setStatusIndex] = useState(0);
+
+  const statuses = [
+    "Initializing security gateway...",
+    "Scanning agent permissions...",
+    "Analyzing threat intelligence...",
+    "Verifying security protocols...",
+    "Establishing secure environment...",
+  ];
 
   useEffect(() => {
     const progressTimer = setInterval(() => {
