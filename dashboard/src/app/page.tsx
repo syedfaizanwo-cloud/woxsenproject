@@ -51,8 +51,8 @@ export default function LoginPage() {
           exit={{ opacity: 0 }}
         >
           <Loader
-            title="ACCESS GRANTED"
-            subtitle="Establishing your secure AgentLock session..."
+            title="OPENING DEMO"
+            subtitle="Preparing the local AgentLock dashboard..."
           />
         </motion.div>
       ) : (
@@ -60,11 +60,8 @@ export default function LoginPage() {
           key="login"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080c14] px-5 py-10"
+          className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#101210] px-5 py-10"
         >
-          <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-600/[0.09] blur-[120px]" />
-          <div className="pointer-events-none absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-red-600/[0.07] blur-[120px]" />
-
           <div className="relative z-10 w-full max-w-md">
             <motion.div
               initial={{ y: -15, opacity: 0 }}
@@ -72,12 +69,12 @@ export default function LoginPage() {
               transition={{ duration: 0.6 }}
               className="mb-9 text-center"
             >
-              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-500/10 shadow-lg shadow-blue-500/10">
-                <ShieldCheck className="h-9 w-9 text-blue-400" />
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-white/10 bg-[#181a18]">
+                <ShieldCheck className="h-7 w-7 text-[#ef6652]" />
               </div>
 
               <h1 className="text-3xl font-bold tracking-tight text-white">
-                AgentLock<span className="text-blue-400">.</span>
+                AgentLock<span className="text-[#ef6652]">.</span>
               </h1>
 
               <p className="mt-2 text-[10px] font-bold tracking-[0.3em] text-slate-500">
@@ -89,22 +86,23 @@ export default function LoginPage() {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.15 }}
-              className="rounded-2xl border border-white/[0.09] bg-[#0d1423]/90 p-7 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-9"
+              className="rounded-[14px] border border-white/[0.10] bg-[#181a18] p-7 sm:p-9"
             >
               <div className="mb-8">
                 <div className="mb-3 flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-400" />
-                  <span className="text-[10px] font-bold tracking-[0.2em] text-green-400">
-                    SECURE ACCESS PORTAL
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#ef6652]" />
+                  <span className="text-[11px] font-semibold tracking-wide text-[#ef806f]">
+                    OFFLINE DEMO ACCESS
                   </span>
                 </div>
 
                 <h2 className="text-2xl font-semibold text-white">
-                  Welcome back
+                  Open the dashboard preview
                 </h2>
 
                 <p className="mt-2 text-sm text-slate-400">
-                  Authenticate to access your AI security command center.
+                  Enter any email and password to open this local preview. No
+                  credentials are sent or checked.
                 </p>
               </div>
 
@@ -114,7 +112,7 @@ export default function LoginPage() {
                     Email Address
                   </label>
 
-                  <div className="flex items-center rounded-xl border border-white/10 bg-[#080e1a] px-4 transition-colors focus-within:border-blue-500/60">
+                  <div className="flex items-center rounded-lg border border-white/10 bg-[#141614] px-4 transition-colors focus-within:border-[#ef6652]/60">
                     <Mail className="h-4 w-4 shrink-0 text-slate-500" />
                     <input
                       type="email"
@@ -132,7 +130,7 @@ export default function LoginPage() {
                     Password
                   </label>
 
-                  <div className="flex items-center rounded-xl border border-white/10 bg-[#080e1a] px-4 transition-colors focus-within:border-blue-500/60">
+                  <div className="flex items-center rounded-lg border border-white/10 bg-[#141614] px-4 transition-colors focus-within:border-[#ef6652]/60">
                     <LockKeyhole className="h-4 w-4 shrink-0 text-slate-500" />
                     <input
                       type={showPassword ? "text" : "password"}
@@ -165,9 +163,9 @@ export default function LoginPage() {
 
                 <button
                   type="submit"
-                  className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition-all hover:from-blue-500 hover:to-blue-400 hover:shadow-blue-500/30"
+                  className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ef6652] text-sm font-semibold text-white transition-colors hover:bg-[#ff806b]"
                 >
-                  CONFIRM & ACCESS SYSTEM
+                  CONTINUE TO DEMO
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </button>
               </form>
@@ -175,7 +173,7 @@ export default function LoginPage() {
               <div className="mt-7 flex items-center justify-center gap-2 border-t border-white/[0.07] pt-5">
                 <ShieldAlert className="h-3.5 w-3.5 text-slate-500" />
                 <p className="text-[10px] tracking-wide text-slate-500">
-                  PROTECTED ENVIRONMENT · AGENTLOCK SECURITY
+                  OFFLINE DEMO · NO GATEWAY CONNECTION
                 </p>
               </div>
             </motion.section>

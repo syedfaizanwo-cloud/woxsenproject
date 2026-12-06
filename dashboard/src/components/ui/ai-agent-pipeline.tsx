@@ -26,7 +26,7 @@ function AnimatedDot({
   opacity: number
 }) {
   return (
-    <circle r={size} fill="#0052FF" opacity={opacity}>
+    <circle r={size} fill="#ef6652" opacity={opacity}>
       <animateMotion dur={`${duration}s`} repeatCount="indefinite" begin={`${delay}s`} path={path} />
     </circle>
   )
@@ -74,20 +74,14 @@ function StatusIndicator({
 
 export default function EnterpriseAIPipeline() {
   const [messageIndex, setMessageIndex] = useState(0)
-  const [workflows, setWorkflows] = useState(1247)
 
   useEffect(() => {
     const messageInterval = setInterval(() => {
       setMessageIndex((prev) => (prev + 1) % messages.length)
     }, 2700)
 
-    const workflowInterval = setInterval(() => {
-      setWorkflows((prev) => prev + 1)
-    }, 7200)
-
     return () => {
       clearInterval(messageInterval)
-      clearInterval(workflowInterval)
     }
   }, [])
 
@@ -109,26 +103,26 @@ export default function EnterpriseAIPipeline() {
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           />
           <span className="font-mono text-[10px] tracking-[0.1em] text-white/55">
-            AGENT PIPELINE · SIMULATION
+            ILLUSTRATIVE AGENT WORKFLOW
           </span>
         </div>
         <span className="font-mono text-[10px] text-white/55">
-          3 agents · 0 errors
+          Example only · not live
         </span>
       </div>
 
       <svg width="100%" viewBox="0 0 580 172" className="block">
         <defs>
           <marker id="ma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M2 1.5L7.5 5L2 8.5" fill="none" stroke="rgba(0,82,255,0.45)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M2 1.5L7.5 5L2 8.5" fill="none" stroke="rgba(239,102,82,0.45)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </marker>
         </defs>
 
-        <path d={paths.p1} fill="none" stroke="rgba(0,82,255,0.22)" strokeWidth="1.5" strokeDasharray="3 5" markerEnd="url(#ma)" />
-        <path d={paths.p2} fill="none" stroke="rgba(0,82,255,0.22)" strokeWidth="1.5" strokeDasharray="3 5" markerEnd="url(#ma)" />
-        <path d={paths.p3} fill="none" stroke="rgba(0,82,255,0.15)" strokeWidth="1.5" strokeDasharray="3 5" />
-        <path d={paths.p4} fill="none" stroke="rgba(0,82,255,0.15)" strokeWidth="1.5" strokeDasharray="3 5" />
-        <path d={paths.p5} fill="none" stroke="rgba(0,82,255,0.15)" strokeWidth="1.5" strokeDasharray="3 5" />
+        <path d={paths.p1} fill="none" stroke="rgba(239,102,82,0.22)" strokeWidth="1.5" strokeDasharray="3 5" markerEnd="url(#ma)" />
+        <path d={paths.p2} fill="none" stroke="rgba(239,102,82,0.22)" strokeWidth="1.5" strokeDasharray="3 5" markerEnd="url(#ma)" />
+        <path d={paths.p3} fill="none" stroke="rgba(239,102,82,0.15)" strokeWidth="1.5" strokeDasharray="3 5" />
+        <path d={paths.p4} fill="none" stroke="rgba(239,102,82,0.15)" strokeWidth="1.5" strokeDasharray="3 5" />
+        <path d={paths.p5} fill="none" stroke="rgba(239,102,82,0.15)" strokeWidth="1.5" strokeDasharray="3 5" />
 
         <AnimatedDot path={paths.p1} duration={1.05} delay={0} size={2.5} opacity={1} />
         <AnimatedDot path={paths.p1} duration={1.05} delay={0.35} size={1.8} opacity={0.65} />
@@ -152,14 +146,14 @@ export default function EnterpriseAIPipeline() {
         <text x="213" y="100" textAnchor="middle" fontSize="12" fill="rgba(255,255,255,0.82)" fontFamily="system-ui">Semantic Search</text>
         <text x="213" y="122" textAnchor="middle" fontSize="8.5" fill="rgba(255,255,255,0.45)" fontFamily="monospace">pinecone</text>
 
-        <rect x="306" y="53" width="105" height="70" rx="10" fill="#050D1C" stroke="#0052FF" strokeWidth="1" />
-        <rect x="318" y="53.5" width="80" height="1" rx="0.5" fill="rgba(51,117,255,0.5)" />
-        <text x="358" y="78" textAnchor="middle" fontSize="9.5" fill="rgba(51,117,255,0.65)" fontFamily="system-ui" letterSpacing=".07em">LLM AGENT</text>
+        <rect x="306" y="53" width="105" height="70" rx="10" fill="#211614" stroke="#ef6652" strokeWidth="1" />
+        <rect x="318" y="53.5" width="80" height="1" rx="0.5" fill="rgba(239,102,82,0.5)" />
+        <text x="358" y="78" textAnchor="middle" fontSize="9.5" fill="rgba(239,102,82,0.8)" fontFamily="system-ui" letterSpacing=".07em">LLM AGENT</text>
         <text x="358" y="97" textAnchor="middle" fontSize="13" fill="#fff" fontFamily="system-ui" fontWeight="500">Processing</text>
-        <PulsingDot cx={346} cy={113} color="#0052FF" duration={1.2} />
-        <PulsingDot cx={358} cy={113} color="#0052FF" duration={1.2} delay={0.4} />
-        <PulsingDot cx={370} cy={113} color="#0052FF" duration={1.2} delay={0.8} />
-        <text x="358" y="139" textAnchor="middle" fontSize="8.5" fill="rgba(0,82,255,0.4)" fontFamily="monospace">AI MODEL</text>
+        <PulsingDot cx={346} cy={113} color="#ef6652" duration={1.2} />
+        <PulsingDot cx={358} cy={113} color="#ef6652" duration={1.2} delay={0.4} />
+        <PulsingDot cx={370} cy={113} color="#ef6652" duration={1.2} delay={0.8} />
+        <text x="358" y="139" textAnchor="middle" fontSize="8.5" fill="rgba(239,102,82,0.7)" fontFamily="monospace">AI MODEL</text>
 
         <rect x="448" y="35" width="116" height="30" rx="7" fill="#111" stroke="rgba(255,255,255,0.07)" strokeWidth="0.5" />
         <text x="490" y="53.5" textAnchor="middle" fontSize="11" fill="rgba(255,255,255,0.62)" fontFamily="system-ui">Email Draft</text>
@@ -176,7 +170,7 @@ export default function EnterpriseAIPipeline() {
 
       <div className="h-[52px] border-t border-white/[0.06] px-[18px] py-[9px]">
         <div className="flex h-full items-start gap-2">
-          <span className="shrink-0 font-mono text-[13px] leading-[1.5] text-[#0052FF]/55">›</span>
+          <span className="shrink-0 font-mono text-[13px] leading-[1.5] text-[#ef6652]/75">›</span>
           <div className="relative h-full flex-1 overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
@@ -194,25 +188,11 @@ export default function EnterpriseAIPipeline() {
         </div>
       </div>
 
-      <div className="flex items-center gap-[22px] border-t border-white/[0.06] px-[18px] py-[10px]">
-        <div>
-          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/55">WORKFLOWS</div>
-          <motion.div key={workflows} initial={{ scale: 1.05 }} animate={{ scale: 1 }} className="font-mono text-[16px] text-white/[0.72]">
-            {workflows.toLocaleString()}
-          </motion.div>
-        </div>
-        <div>
-          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/55">TOKENS</div>
-          <div className="font-mono text-[16px] text-white/[0.72]">4.2M</div>
-        </div>
-        <div>
-          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/55">AVG LATENCY</div>
-          <div className="font-mono text-[16px] text-white/[0.72]">342ms</div>
-        </div>
-        <div className="ml-auto text-right">
-          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/55">STACK</div>
-          <div className="font-mono text-[10px] text-[#0052FF]/55">AI · VECTOR DB</div>
-        </div>
+      <div className="border-t border-white/[0.06] px-[18px] py-3">
+        <p className="text-[11px] leading-5 text-white/55">
+          Simulated third-party workflow. This is not AgentLock telemetry or a
+          live agent status.
+        </p>
       </div>
     </div>
   )

@@ -8,18 +8,22 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #0b0d14;
-  --foreground: #eef0f5;
-  --surface: #11141c;
-  --border: rgba(238, 240, 245, 0.09);
-  --muted: #a3a9b8;
+  --background: #101210;
+  --foreground: #f1f0eb;
+  --surface: #181a18;
+  --surface-raised: #20221f;
+  --surface-inset: #141614;
+  --border: rgba(241, 240, 235, 0.11);
+  --border-strong: rgba(241, 240, 235, 0.18);
+  --muted: #a6a69e;
 
-  --accent: #60a5fa;
-  --accent-hover: #3b82f6;
+  --accent: #ef6652;
+  --accent-hover: #ff806b;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --danger: #e5484d;
   --violet: #8b5cf6;
 
-  --sidebar: #07080d;
+  --sidebar: #171916;
   --success: #4cc38a;
   --info: #3b82f6;
   --rosso: #e5484d;
@@ -28,18 +32,22 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --background: #f7f4ee;
-  --foreground: #1f1b16;
-  --surface: #fdfbf7;
-  --border: #e1dbd0;
-  --muted: #70675d;
+  --background: #f2f1ec;
+  --foreground: #191a18;
+  --surface: #fbfaf6;
+  --surface-raised: #fffefa;
+  --surface-inset: #efeee8;
+  --border: rgba(25, 26, 24, 0.13);
+  --border-strong: rgba(25, 26, 24, 0.2);
+  --muted: #686a64;
 
-  --accent: #a8323e;
-  --accent-hover: #882631;
+  --accent: #b83e30;
+  --accent-hover: #963126;
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
   --danger: #dc2626;
   --violet: #8064a2;
 
-  --sidebar: #efe9df;
+  --sidebar: #e9e8e1;
   --success: #16a34a;
   --info: #4775A8;
   --rosso: #dc2626;
@@ -161,42 +169,42 @@ main {
    AGENTLOCK LIGHT THEME COMPATIBILITY
    ========================================== */
 
-[data-theme="light"] [class*="bg-[#"],
-[data-theme="light"] [class*="bg-slate-950"],
-[data-theme="light"] [class*="bg-[#060b14]"],
-[data-theme="light"] [class*="bg-[#080e1c]"] {
+[data-theme="light"] .dashboard-shell [class*="bg-[#"],
+[data-theme="light"] .dashboard-shell [class*="bg-slate-950"],
+[data-theme="light"] .dashboard-shell [class*="bg-[#060b14]"],
+[data-theme="light"] .dashboard-shell [class*="bg-[#080e1c]"] {
   background-color: var(--surface) !important;
 }
 
-[data-theme="light"] [class*="text-slate-100"],
-[data-theme="light"] [class*="text-slate-200"],
-[data-theme="light"] [class*="text-slate-300"] {
+[data-theme="light"] .dashboard-shell [class*="text-slate-100"],
+[data-theme="light"] .dashboard-shell [class*="text-slate-200"],
+[data-theme="light"] .dashboard-shell [class*="text-slate-300"] {
   color: var(--foreground) !important;
 }
 
-[data-theme="light"] [class*="text-slate-400"],
-[data-theme="light"] [class*="text-slate-500"],
-[data-theme="light"] [class*="text-slate-600"] {
+[data-theme="light"] .dashboard-shell [class*="text-slate-400"],
+[data-theme="light"] .dashboard-shell [class*="text-slate-500"],
+[data-theme="light"] .dashboard-shell [class*="text-slate-600"] {
   color: var(--muted) !important;
 }
 
-[data-theme="light"] [class*="border-white"] {
+[data-theme="light"] .dashboard-shell [class*="border-white"] {
   border-color: var(--border) !important;
 }
 
-[data-theme="light"] [class*="bg-white/"]:not([class*="hover:bg-white/"]) {
+[data-theme="light"] .dashboard-shell [class*="bg-white/"]:not([class*="hover:bg-white/"]) {
   background-color: color-mix(in srgb, var(--foreground) 4%, transparent) !important;
 }
 
-[data-theme="light"] [class*="bg-black/"] {
+[data-theme="light"] .dashboard-shell [class*="bg-black/"] {
   background-color: color-mix(in srgb, var(--foreground) 5%, transparent) !important;
 }
 
-[data-theme="light"] [class*="hover:text-white"]:hover {
+[data-theme="light"] .dashboard-shell [class*="hover:text-white"]:hover {
   color: var(--foreground) !important;
 }
 
-[data-theme="light"] [class*="hover:bg-white/"]:hover {
+[data-theme="light"] .dashboard-shell [class*="hover:bg-white/"]:hover {
   background-color: color-mix(in srgb, var(--accent) 8%, var(--surface)) !important;
 }
 
@@ -257,6 +265,10 @@ main {
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
+.dashboard-shell[data-skin="editorial"] .dashboard-content [class*="hover:-translate-y-"]:hover {
+  transform: none !important;
+}
+
 [data-theme="light"] .dashboard-shell aside [class~="text-white"] {
   color: var(--foreground) !important;
 }
@@ -308,33 +320,13 @@ main {
   color: #6d28d9 !important;
 }
 
-/* Editorial dashboard preview, scoped so it can be removed without touching page behavior. */
+/* Dashboard uses graphite by default; the landing page keeps its paper palette. */
 .dashboard-shell[data-skin="editorial"] {
-  --background: #f2f0e9;
-  --foreground: #171714;
-  --surface: #fbfaf6;
-  --surface-raised: #fffefa;
-  --surface-inset: #f1eee6;
-  --border: rgba(23, 23, 20, 0.13);
-  --border-strong: rgba(23, 23, 20, 0.2);
-  --muted: #716e67;
-  --accent: #c83d2b;
-  --accent-hover: #a92f21;
-  --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
-  --sidebar: #ebe7de;
-  --success: #18764d;
-  --warning: #9a5c08;
-  --danger: #b42332;
-  background: var(--background);
-  color: var(--foreground);
-}
-
-[data-theme="dark"] .dashboard-shell[data-skin="editorial"] {
-  --background: #111310;
+  --background: #101210;
   --foreground: #f1f0eb;
-  --surface: #191b18;
-  --surface-raised: #20221e;
-  --surface-inset: #141613;
+  --surface: #181a18;
+  --surface-raised: #20221f;
+  --surface-inset: #141614;
   --border: rgba(241, 240, 235, 0.11);
   --border-strong: rgba(241, 240, 235, 0.18);
   --muted: #a6a69e;
@@ -342,9 +334,29 @@ main {
   --accent-hover: #ff806b;
   --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
   --sidebar: #171916;
-  --success: #50c48c;
+  --success: #18764d;
   --warning: #f3b64b;
   --danger: #ff6977;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+[data-theme="light"] .dashboard-shell[data-skin="editorial"] {
+  --background: #f2f1ec;
+  --foreground: #191a18;
+  --surface: #fbfaf6;
+  --surface-raised: #fffefa;
+  --surface-inset: #efeee8;
+  --border: rgba(25, 26, 24, 0.13);
+  --border-strong: rgba(25, 26, 24, 0.2);
+  --muted: #686a64;
+  --accent: #b83e30;
+  --accent-hover: #963126;
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  --sidebar: #e9e8e1;
+  --success: #18764d;
+  --warning: #9a5c08;
+  --danger: #b42332;
 }
 
 .dashboard-shell[data-skin="editorial"] .dashboard-sidebar {
@@ -393,9 +405,10 @@ main {
 
 .dashboard-shell[data-skin="editorial"] .dashboard-content h1 {
   font-size: clamp(1.9rem, 2.8vw, 2.65rem);
-  font-weight: 700;
-  letter-spacing: -0.045em;
+  font-weight: 600;
+  letter-spacing: -0.035em;
   line-height: 1.08;
+  text-transform: none;
 }
 
 .dashboard-shell[data-skin="editorial"] .dashboard-content h2 {
@@ -561,7 +574,11 @@ main {
     gap: 6px;
     overflow-x: auto;
     padding-bottom: 2px;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+  }
+
+  .dashboard-sidebar .dashboard-navigation::-webkit-scrollbar {
+    display: none;
   }
 
   .dashboard-sidebar .dashboard-nav-section,
@@ -643,12 +660,32 @@ main {
 }
 
 .dashboard-shell[data-skin="editorial"] .dashboard-content [class*="tracking-["] {
-  letter-spacing: 0.04em !important;
+  letter-spacing: 0.01em !important;
 }
 
 .dashboard-shell[data-skin="editorial"] .dashboard-content [class*="rounded-3xl"],
 .dashboard-shell[data-skin="editorial"] .dashboard-content [class*="rounded-2xl"] {
-  border-radius: 1.15rem;
+  border-radius: 14px;
+}
+
+.dashboard-shell[data-skin="editorial"] .dashboard-content .dashboard-stat-card {
+  border-color: var(--border) !important;
+  border-radius: 14px;
+  background: var(--surface-raised) !important;
+  box-shadow: none;
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dashboard-shell[data-skin="editorial"] .dashboard-content .dashboard-stat-card:hover {
+  border-color: var(--border-strong) !important;
+  background: color-mix(in srgb, var(--surface-raised) 94%, var(--accent)) !important;
+}
+
+.dashboard-shell[data-skin="editorial"] .dashboard-content .dashboard-stat-card p[class*="text-3xl"],
+.dashboard-shell[data-skin="editorial"] .dashboard-content .dashboard-stat-card p[class*="text-2xl"] {
+  font-variant-numeric: tabular-nums;
 }
 
 .dashboard-shell[data-skin="editorial"] .dashboard-content input,
@@ -670,6 +707,6 @@ main {
 
 .dashboard-shell[data-skin="editorial"] .dashboard-content button:focus-visible,
 .dashboard-shell[data-skin="editorial"] .dashboard-content a:focus-visible,
-.dashboard-shell[data-skin="editorial"] aside a:focus-visible {
+.dashboard-shell[data-skin="editorial"] .dashboard-sidebar a:focus-visible {
   outline-color: var(--accent);
 }

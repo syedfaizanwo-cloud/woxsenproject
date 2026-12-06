@@ -144,10 +144,8 @@ function StatCard({
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay }}
-      className="group relative overflow-hidden rounded-2xl border border-white/[0.13] bg-slate-950/25 p-5 backdrop-blur-[32px] backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.13),0_15px_40px_rgba(0,0,0,0.22)] transition-all hover:border-white/25"
+      className="dashboard-stat-card group relative overflow-hidden rounded-2xl border border-white/[0.13] bg-slate-950/25 p-5 backdrop-blur-[32px] backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.13),0_15px_40px_rgba(0,0,0,0.22)] transition-all hover:border-white/25"
     >
-      <div className={`absolute -right-8 -top-8 h-28 w-28 rounded-full ${color} opacity-[0.09] blur-3xl`} />
-
       <div className="relative flex items-start justify-between">
         <div>
           <p className="text-[9px] font-semibold tracking-[0.15em] text-slate-300">

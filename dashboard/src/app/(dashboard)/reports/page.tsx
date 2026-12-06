@@ -105,15 +105,15 @@ function printReport(title: string, body: string) {
       <title>${title}</title>
       <style>
         body { font-family: Arial, sans-serif; padding: 40px; color: #172033; }
-        h1 { color: #1d4ed8; margin-bottom: 5px; }
+        h1 { color: #b83e30; margin-bottom: 5px; }
         h2 { margin-top: 30px; }
         .subtitle { color: #64748b; }
-        .notice { background: #eff6ff; padding: 12px; border-left: 4px solid #2563eb; margin: 25px 0; }
+        .notice { background: #fbf1ed; padding: 12px; border-left: 4px solid #b83e30; margin: 25px 0; }
         .metric { display: inline-block; padding: 18px; margin: 8px; background: #f1f5f9; min-width: 130px; }
         .metric strong { display: block; font-size: 25px; margin-top: 8px; }
         table { width: 100%; border-collapse: collapse; margin-top: 15px; }
         th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; }
-        th { background: #eff6ff; }
+        th { background: #f2f1ec; }
         footer { margin-top: 45px; color: #64748b; font-size: 12px; }
         @media print { body { padding: 15px; } }
       </style>

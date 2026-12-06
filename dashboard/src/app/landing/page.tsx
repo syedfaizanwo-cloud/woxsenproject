@@ -76,9 +76,9 @@ const stages = [
 const demoSteps = [
   {
     number: "01",
-    title: "Open the live overview",
+    title: "Open the demo overview",
     description:
-      "Sign in with your test account to inspect gateway counts and recent audit records returned by the backend.",
+      "Explore deterministic sample metrics and a short event history. These values are illustrative, not live gateway telemetry.",
     href: "/overview",
     link: "Open overview",
   },
@@ -86,31 +86,31 @@ const demoSteps = [
     number: "02",
     title: "Inspect monitoring and threats",
     description:
-      "Review persisted decisions and threat categories. The pages show only evidence returned by the gateway.",
+      "Filter the sample decisions and threat categories used throughout this offline dashboard.",
     href: "/monitoring",
     link: "Open monitoring",
   },
   {
     number: "03",
-    title: "Review quarantined requests",
+    title: "Try human review",
     description:
-      "Authorized reviewers can approve or reject a pending request with a reason. Review records a decision; it does not dispatch the tool.",
+      "Approve or reject a sample request to see the review flow. The result changes this interface only and is not sent to a gateway.",
     href: "/review",
     link: "Open human review",
   },
   {
     number: "04",
-    title: "Run a synthetic comparison",
+    title: "Run a local simulation",
     description:
-      "An administrator can run a fixed fictional scenario against Alpha and the protected Omega gateway, then inspect separate evidence.",
+      "Run a deterministic fictional scenario to preview a simulated policy outcome. No backend is contacted and no real attack is run.",
     href: "/simulator",
     link: "Open Battle Arena",
   },
   {
     number: "05",
-    title: "Read the resulting reports",
+    title: "Export demo reports",
     description:
-      "Use reports to review available gateway records and measurements. Missing metrics are shown as unavailable, not zero.",
+      "Preview or export reports generated from the dashboard's local demonstration data.",
     href: "/reports",
     link: "Open reports",
   },
@@ -224,7 +224,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.08 }}
-            className="max-w-4xl text-[clamp(3.6rem,10vw,8.75rem)] font-black uppercase leading-[0.79] tracking-[-0.085em]"
+            className="max-w-4xl text-[clamp(3.2rem,8vw,7rem)] font-extrabold uppercase leading-[0.84] tracking-[-0.07em]"
           >
             Let agents
             <br />
@@ -276,20 +276,6 @@ export default function LandingPage() {
           transition={{ duration: 0.8, delay: 0.12 }}
           className="relative mx-auto aspect-[0.91] w-full max-w-[620px] overflow-hidden rounded-[2rem] bg-[#191a18] p-5 text-white sm:p-8 lg:aspect-[0.88]"
         >
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-30"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px)",
-              backgroundSize: "42px 42px",
-              maskImage:
-                "linear-gradient(to bottom right, black, transparent 82%)",
-            }}
-          />
-          <div className="absolute -right-20 top-10 h-72 w-72 rounded-full bg-[#df3b25]/35 blur-[90px]" />
-          <div className="absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#b62819]/25 blur-[90px]" />
-
           <div className="relative flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.17em] text-white/55">
             <span>AgentLock / Field notes</span>
             <span>01 — 05</span>
@@ -301,7 +287,7 @@ export default function LandingPage() {
               fill="none"
               className="w-full max-w-[500px]"
               role="img"
-              aria-label="Abstract orbital security illustration"
+              aria-label="Illustration of a request moving through security review"
             >
               <circle cx="260" cy="260" r="220" stroke="white" strokeOpacity=".12" />
               <circle cx="260" cy="260" r="174" stroke="white" strokeOpacity=".18" strokeDasharray="3 8" />
@@ -320,39 +306,33 @@ export default function LandingPage() {
           <div className="absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-8 sm:right-8">
             <div className="mb-4 flex items-center justify-between">
               <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/50">
-                Request integrity
+                Request trace · illustration
               </span>
-              <span className="rounded-full border border-[#df3b25]/45 bg-[#df3b25]/15 px-3 py-1.5 text-[8px] font-bold uppercase tracking-wider text-[#ff9586]">
-                Observe · Evaluate · Decide
+              <span className="rounded-md border border-white/15 px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-wide text-white/65">
+                Example only
               </span>
             </div>
-            <div className="h-px bg-white/15">
-              <motion.div
-                initial={{ width: "0%" }}
-                animate={{ width: "72%" }}
-                transition={{ duration: 1.4, delay: 0.7 }}
-                className="h-px bg-[#df3b25]"
-              />
+            <div className="relative h-px bg-white/20" aria-hidden="true">
+              <span className="absolute left-0 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-[#df3b25]" />
+              <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#df3b25]" />
+              <span className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-[#df3b25]" />
             </div>
-            <div className="mt-3 flex justify-between text-[8px] font-semibold uppercase tracking-[0.15em] text-white/40">
+            <div className="mt-3 flex justify-between text-[10px] font-medium text-white/55">
               <span>Request received</span>
-              <span>Policy check</span>
+              <span>Policy review</span>
               <span>Decision recorded</span>
             </div>
           </div>
         </motion.div>
       </section>
 
-      <div className="overflow-hidden border-y border-black/10 bg-[#df3b25] py-3 text-white">
-        <div className="landing-marquee flex min-w-max gap-8 whitespace-nowrap text-[10px] font-black uppercase tracking-[0.2em]">
-          {Array.from({ length: 4 }, (_, index) => (
-            <span key={index} className="flex items-center gap-8">
-              Guard the action <span aria-hidden="true">✳</span> Keep context
-              <span aria-hidden="true">✳</span> Make policy visible
-              <span aria-hidden="true">✳</span> Guard the action
-              <span aria-hidden="true">✳</span>
-            </span>
-          ))}
+      <div className="border-y border-black/10 bg-[#df3b25] px-5 py-3 text-white">
+        <div className="mx-auto flex max-w-[1456px] flex-wrap justify-center gap-x-6 gap-y-2 text-[11px] font-semibold tracking-wide">
+          <span>Guard the action</span>
+          <span aria-hidden="true" className="opacity-60">/</span>
+          <span>Keep context</span>
+          <span aria-hidden="true" className="opacity-60">/</span>
+          <span>Make policy visible</span>
         </div>
       </div>
 
@@ -414,8 +394,8 @@ export default function LandingPage() {
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-6 text-white/55">
-              Explore each stage of the live gateway flow. The dashboard uses
-              backend responses; this diagram explains the path at a glance.
+              Explore an illustrative request path. The current dashboard is
+              an offline demo and uses deterministic sample data.
             </p>
           </div>
 
@@ -465,7 +445,7 @@ export default function LandingPage() {
           <div className="mt-8 flex flex-wrap items-center justify-between gap-5">
             <span className="inline-flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.13em] text-white/45">
               <Workflow size={14} className="text-[#ff806d]" />
-              Illustrative flow; decisions and evidence come from the gateway
+              Illustrative flow · no live gateway data
             </span>
             <Link
               href="/simulator"
@@ -491,8 +471,8 @@ export default function LandingPage() {
               <br /> demo guide.
             </h2>
             <p className="mt-5 max-w-md text-sm leading-6 text-black/60">
-              Follow real backend evidence through the dashboard. Review access
-              and the synthetic comparison may require an administrator account.
+              Explore the offline dashboard using sample events and local
+              interactions. No backend connection is active in this version.
             </p>
             <Link
               href="/overview"
@@ -542,8 +522,8 @@ export default function LandingPage() {
             AgentLock / Security for AI agents
           </p>
           <p className="mt-2 max-w-xl text-xs leading-5 text-black/55">
-            This overview explains the architecture. Sign in to inspect live
-            gateway data, review decisions and run the synthetic comparison.
+            This overview and dashboard use local demonstration data. Review
+            decisions and simulator results do not affect a live gateway.
           </p>
         </div>
         <Link
@@ -560,29 +540,6 @@ export default function LandingPage() {
         <span>Built for safer agent actions</span>
       </footer>
 
-      <style jsx global>{`
-        @keyframes landing-marquee {
-          to {
-            transform: translateX(-50%);
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .landing-marquee {
-            animation: landing-marquee 28s linear infinite;
-          }
-
-          .landing-marquee:hover {
-            animation-play-state: paused;
-          }
-
-          @media (prefers-reduced-motion: reduce) {
-            .landing-marquee {
-            animation: none;
-          }
-          }
-        }
-      `}</style>
     </main>
   );
 }
