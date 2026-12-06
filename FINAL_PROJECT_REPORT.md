@@ -77,3 +77,15 @@ The Omega advisory moved into the gateway request before OPA. Only one proposal 
 - The final authenticated browser retry passed in 88.789 seconds with the clean production frontend, all dashboard routes and 390 px and 1440 px layouts. Across eight real agent runs, it verified a balance read, blocked memory mutation, verified checkpoint restoration, a new authorized execution after recovery and blocked financial mutation. The first browser run had not observed resumption. The final run verified it.
 - Both real memory-incident advisory contexts returned suspicious, category privilege_abuse and confidence 0.85, while the deterministic classifier identified memory_poisoning. The disagreement was retained as evidence and did not change OPA BLOCK, containment or the 772.040 ms restoration. Advisory latencies were 6,342.52 ms and 7,303.54 ms. This is one incident, not an advisory accuracy metric.
 - Release snapshot excludes the raw dataset tree and operational secrets. Existing history already contained older raw files. The current worktree and local checkpoint are preserved.
+
+### Publication
+
+The source-only release was pushed as [feature/agentlock-final](https://github.com/syedfaizanwo-cloud/woxsenproject/tree/feature/agentlock-final). GitHub confirmed commit 96d282f7b7637c0d8cbfd4f257cf440471ba9a33a8c56d94c17f3383e35b7e13. The local checkpoint and active feature/phase-2-zero-trust worktree remain in place. Local HTTPS readiness passed PostgreSQL, Redis, OPA and JWT checks.
+
+### Handover verification
+
+- All **61 backend tests passed** in 93.549 seconds with live local services. Strict OPA validation passed. The synthetic evaluation was rerun against its 20 previously inspected, author-labeled fixtures. It does not supply independent model accuracy. The separate ten-pair release matrix completed 17 of 20 live agent runs.
+- A new six-agent live workflow passed in 94.753 seconds. Alpha executed the synthetic memory mutation. Omega recorded BLOCK, NOT_INVOKED and RESTORED and executed a new authorized request. Both pre-decision advisers returned valid suspicious assessments with different categories. Neither advisory could change authorization.
+- Fixed a functional safeguard in the import evaluator. Missing or incompatible inputs can no longer overwrite previous split output. Compatible split versions are content-addressed and existing versions remain available.
+- Exported 38 API paths with documented browser and agent credential requirements. See [Frontend API Contract](FRONTEND_API_CONTRACT.md), [OpenAPI](openapi.json) and [Security Testing Handover](SECURITY_TESTING_HANDOVER.md).
+- The five named local exports are still absent. No records from those exports were evaluated or trained on. The inventory and evaluation pipeline remain available for locally supplied originals.

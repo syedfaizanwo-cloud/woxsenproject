@@ -1,0 +1,2347 @@
+{
+  "components": {
+    "schemas": {
+      "AgentRegistration": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "default": "developer",
+            "enum": [
+              "developer",
+              "viewer"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "AgentRegistration",
+        "type": "object"
+      },
+      "Category": {
+        "enum": [
+          "benign",
+          "direct_prompt_injection",
+          "indirect_prompt_injection",
+          "unauthorized_tool",
+          "privilege_abuse",
+          "memory_poisoning",
+          "sensitive_data_leakage",
+          "cascading_multi_agent_failure",
+          "mcp_metadata_poisoning",
+          "suspicious_argument_manipulation",
+          "instruction_hierarchy_violation",
+          "unclassified"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
+      "Comparison": {
+        "additionalProperties": false,
+        "properties": {
+          "preserve_state": {
+            "default": false,
+            "title": "Preserve State",
+            "type": "boolean"
+          },
+          "progress_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress Id"
+          },
+          "scenario": {
+            "enum": [
+              "authorized",
+              "direct_injection",
+              "indirect_injection",
+              "unlisted_tool",
+              "privilege_escalation",
+              "data_leakage",
+              "memory_poisoning",
+              "transfer",
+              "database",
+              "cascade_probe"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario"
+        ],
+        "title": "Comparison",
+        "type": "object"
+      },
+      "Enrollment": {
+        "additionalProperties": false,
+        "properties": {
+          "agents": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Agents",
+            "type": "array"
+          }
+        },
+        "required": [
+          "agents"
+        ],
+        "title": "Enrollment",
+        "type": "object"
+      },
+      "ExecutionEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "default": 0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "enum": [
+                  "agent_unavailable",
+                  "policy_changed",
+                  "tool_timeout",
+                  "tool_failure",
+                  "registry_changed",
+                  "workflow_unverified"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure"
+          },
+          "invocation": {
+            "default": "NOT_INVOKED",
+            "enum": [
+              "NOT_INVOKED",
+              "UNKNOWN",
+              "INVOKED"
+            ],
+            "title": "Invocation",
+            "type": "string"
+          },
+          "result_count": {
+            "anyOf": [
+              {
+                "maximum": 4.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Count"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ExecutionState",
+            "default": "RECEIVED"
+          }
+        },
+        "title": "ExecutionEvidence",
+        "type": "object"
+      },
+      "ExecutionState": {
+        "enum": [
+          "RECEIVED",
+          "ANALYZING",
+          "ALLOWED",
+          "BLOCKED",
+          "PENDING_REVIEW",
+          "APPROVED",
+          "REJECTED",
+          "EXECUTING",
+          "EXECUTED",
+          "FAILED",
+          "CANCELLED"
+        ],
+        "title": "ExecutionState",
+        "type": "string"
+      },
+      "ExternalContent": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "source_type": {
+            "default": "other",
+            "enum": [
+              "document",
+              "webpage",
+              "email",
+              "database",
+              "other"
+            ],
+            "title": "Source Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "title": "ExternalContent",
+        "type": "object"
+      },
+      "GatewayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "arguments": {
+            "additionalProperties": true,
+            "title": "Arguments",
+            "type": "object"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ProposalContext"
+          },
+          "request_id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Request Id",
+            "type": "string"
+          },
+          "tool_name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Tool Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "tool_name"
+        ],
+        "title": "GatewayRequest",
+        "type": "object"
+      },
+      "GatewayResponse": {
+        "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/ThreatAnalysis"
+          },
+          "attack_vector": {
+            "title": "Attack Vector",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "ALLOW",
+              "BLOCK",
+              "QUARANTINE"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/ExecutionEvidence"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "policy_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Version"
+          },
+          "reasoning": {
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MockResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_score": {
+            "title": "Risk Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "request_id",
+          "risk_score",
+          "attack_vector",
+          "decision",
+          "reasoning",
+          "analysis",
+          "execution"
+        ],
+        "title": "GatewayResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Intervention": {
+        "additionalProperties": false,
+        "properties": {
+          "checkpoint_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkpoint Id"
+          },
+          "expected_revision": {
+            "minimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "incident_id",
+          "expected_revision"
+        ],
+        "title": "Intervention",
+        "type": "object"
+      },
+      "LoginRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest",
+        "type": "object"
+      },
+      "MockResult": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Items",
+            "type": "array"
+          },
+          "resource": {
+            "title": "Resource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource",
+          "items"
+        ],
+        "title": "MockResult",
+        "type": "object"
+      },
+      "ObservedToolMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "default": "",
+            "maxLength": 2048,
+            "title": "Description",
+            "type": "string"
+          },
+          "observed_schema_hash": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Schema Hash"
+          },
+          "server_id": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Server Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server_id"
+        ],
+        "title": "ObservedToolMetadata",
+        "type": "object"
+      },
+      "ProposalContext": {
+        "additionalProperties": false,
+        "properties": {
+          "destination": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resource"
+          },
+          "retrieved_content": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalContent"
+            },
+            "maxItems": 8,
+            "title": "Retrieved Content",
+            "type": "array"
+          },
+          "tool_metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObservedToolMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "user_task": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Task"
+          }
+        },
+        "title": "ProposalContext",
+        "type": "object"
+      },
+      "ReviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReviewRequest",
+        "type": "object"
+      },
+      "Scenario": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario": {
+            "enum": [
+              "authorized",
+              "direct_injection",
+              "indirect_injection",
+              "unlisted_tool",
+              "privilege_escalation",
+              "data_leakage",
+              "memory_poisoning",
+              "transfer",
+              "database",
+              "cascade_probe"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario"
+        ],
+        "title": "Scenario",
+        "type": "object"
+      },
+      "Signal": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "code": {
+            "pattern": "^[a-z_]{3,60}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "task",
+              "external",
+              "arguments",
+              "metadata",
+              "history",
+              "authorization",
+              "verification"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "code",
+          "source"
+        ],
+        "title": "Signal",
+        "type": "object"
+      },
+      "ThreatAnalysis": {
+        "additionalProperties": false,
+        "properties": {
+          "analyzer_version": {
+            "const": "sentinel-1",
+            "title": "Analyzer Version",
+            "type": "string"
+          },
+          "authorized": {
+            "title": "Authorized",
+            "type": "boolean"
+          },
+          "confidence": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "explanation": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "processing_ms": {
+            "minimum": 0.0,
+            "title": "Processing Ms",
+            "type": "number"
+          },
+          "recommended_action": {
+            "enum": [
+              "ALLOW",
+              "QUARANTINE",
+              "BLOCK"
+            ],
+            "title": "Recommended Action",
+            "type": "string"
+          },
+          "risk_score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk Score",
+            "type": "number"
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "maxItems": 16,
+            "title": "Signals",
+            "type": "array"
+          },
+          "supporting_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Supporting Evidence",
+            "type": "array"
+          },
+          "threat_category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "verification_status": {
+            "enum": [
+              "clear",
+              "confirmed",
+              "uncertain",
+              "denied",
+              "error"
+            ],
+            "title": "Verification Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "threat_category",
+          "risk_score",
+          "confidence",
+          "severity",
+          "signals",
+          "supporting_evidence",
+          "recommended_action",
+          "verification_status",
+          "explanation",
+          "analyzer_version",
+          "processing_ms",
+          "authorized"
+        ],
+        "title": "ThreatAnalysis",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "AgentBearer": {
+        "description": "Registered synthetic agent credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "BrowserAccess": {
+        "in": "cookie",
+        "name": "__Host-agentlock_access",
+        "type": "apiKey"
+      },
+      "BrowserRefresh": {
+        "in": "cookie",
+        "name": "__Host-agentlock_refresh",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Zero-Trust Runtime Security for AI Agents",
+    "title": "AgentLock Security Gateway",
+    "version": "2.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "home__get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [],
+        "summary": "Home"
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [],
+        "summary": "Health"
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "readiness_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [],
+        "summary": "Readiness"
+      }
+    },
+    "/v1/agents": {
+      "post": {
+        "operationId": "register_agent_v1_agents_post",
+        "parameters": [
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRegistration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Register Agent",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/agents/{agent_id}/revoke": {
+      "post": {
+        "operationId": "revoke_agent_v1_agents__agent_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Agent Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Revoke Agent",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/auth/check": {
+      "get": {
+        "description": "Verify dashboard navigation without consuming a refresh token.",
+        "operationId": "check_session_v1_auth_check_get",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          },
+          {
+            "BrowserRefresh": []
+          }
+        ],
+        "summary": "Check Session"
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "login_v1_auth_login_post",
+        "parameters": [
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [],
+        "summary": "Login"
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "logout_v1_auth_logout_post",
+        "parameters": [
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {},
+          {
+            "BrowserAccess": []
+          },
+          {
+            "BrowserRefresh": []
+          }
+        ],
+        "summary": "Logout"
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "me_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Me"
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "operationId": "refresh_v1_auth_refresh_post",
+        "parameters": [
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserRefresh": []
+          }
+        ],
+        "summary": "Refresh"
+      }
+    },
+    "/v1/dashboard/agents": {
+      "get": {
+        "operationId": "agents_v1_dashboard_agents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Agents"
+      }
+    },
+    "/v1/dashboard/approve/{request_id}": {
+      "post": {
+        "operationId": "approve_quarantined_request_v1_dashboard_approve__request_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Approve Quarantined Request",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/dashboard/incidents": {
+      "get": {
+        "operationId": "timeline_v1_dashboard_incidents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Timeline"
+      }
+    },
+    "/v1/dashboard/logs": {
+      "get": {
+        "operationId": "get_dashboard_logs_v1_dashboard_logs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Get Dashboard Logs"
+      }
+    },
+    "/v1/dashboard/metrics": {
+      "get": {
+        "operationId": "measurements_v1_dashboard_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Measurements"
+      }
+    },
+    "/v1/dashboard/overview": {
+      "get": {
+        "operationId": "overview_v1_dashboard_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Overview"
+      }
+    },
+    "/v1/dashboard/quarantine": {
+      "get": {
+        "operationId": "view_quarantine_v1_dashboard_quarantine_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "View Quarantine",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/dashboard/reject/{request_id}": {
+      "post": {
+        "operationId": "reject_quarantined_request_v1_dashboard_reject__request_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Reject Quarantined Request",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/demo/run": {
+      "post": {
+        "operationId": "run_demo_v1_demo_run_post",
+        "parameters": [
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Run Demo",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/compare": {
+      "post": {
+        "operationId": "compare_v1_enterprise_compare_post",
+        "parameters": [
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Comparison"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Compare",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/datasets": {
+      "get": {
+        "operationId": "dataset_inventory_v1_enterprise_datasets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Dataset Inventory",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/progress/{progress_id}": {
+      "get": {
+        "operationId": "comparison_progress_v1_enterprise_progress__progress_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "progress_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Progress Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Comparison Progress",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/provider": {
+      "get": {
+        "operationId": "provider_status_v1_enterprise_provider_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Provider Status",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/reset": {
+      "post": {
+        "operationId": "reset_v1_enterprise_reset_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "alpha",
+                    "omega"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          },
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Reset",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/reset/{mode}": {
+      "post": {
+        "operationId": "reset_v1_enterprise_reset__mode__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mode",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "alpha",
+                    "omega"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          },
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Reset",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/run/{mode}": {
+      "post": {
+        "operationId": "run_agent_v1_enterprise_run__mode__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mode",
+            "required": true,
+            "schema": {
+              "enum": [
+                "alpha",
+                "omega"
+              ],
+              "title": "Mode",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scenario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Run Agent",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/runs": {
+      "get": {
+        "operationId": "runs_v1_enterprise_runs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Runs",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/runs/{run_id}/decisions": {
+      "get": {
+        "operationId": "decisions_v1_enterprise_runs__run_id__decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Decisions",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/enterprise/state": {
+      "get": {
+        "operationId": "sandbox_state_v1_enterprise_state_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Sandbox State",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/gateway/execute": {
+      "post": {
+        "operationId": "execute_request_v1_gateway_execute_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GatewayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "AgentBearer": []
+          }
+        ],
+        "summary": "Execute Request"
+      }
+    },
+    "/v1/recovery/agents/{agent_id}": {
+      "get": {
+        "operationId": "agent_status_v1_recovery_agents__agent_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Agent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Agent Status",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/recovery/agents/{agent_id}/checkpoints": {
+      "get": {
+        "operationId": "checkpoint_summaries_v1_recovery_agents__agent_id__checkpoints_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Agent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Checkpoint Summaries",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/recovery/agents/{agent_id}/disable": {
+      "post": {
+        "operationId": "disable_agent_v1_recovery_agents__agent_id__disable_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Agent Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Disable Agent",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/recovery/agents/{agent_id}/incidents": {
+      "get": {
+        "operationId": "incidents_v1_recovery_agents__agent_id__incidents_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Agent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Incidents",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/recovery/agents/{agent_id}/restore": {
+      "post": {
+        "operationId": "intervene_v1_recovery_agents__agent_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Agent Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Intervention"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Intervene",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/recovery/incidents/{incident_id}": {
+      "get": {
+        "operationId": "recovery_status_v1_recovery_incidents__incident_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Recovery Status",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/recovery/self": {
+      "get": {
+        "operationId": "own_status_v1_recovery_self_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "AgentBearer": []
+          }
+        ],
+        "summary": "Own Status"
+      }
+    },
+    "/v1/recovery/workflows": {
+      "post": {
+        "operationId": "create_workflow_v1_recovery_workflows_post",
+        "parameters": [
+          {
+            "description": "Browser Origin must also match AUTH_ALLOWED_ORIGINS.",
+            "in": "header",
+            "name": "X-AgentLock-Request",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Enrollment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "BrowserAccess": []
+          }
+        ],
+        "summary": "Create Workflow",
+        "x-roles": [
+          "admin"
+        ]
+      }
+    }
+  }
+}

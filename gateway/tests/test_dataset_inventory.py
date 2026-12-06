@@ -52,3 +52,15 @@ class DatasetInventoryTests(unittest.TestCase):
         self.assertIsNotNone(candidate_record({"evaluation": fixture}, "fixture-1"))
         self.assertIsNone(candidate_record({"prompt": "example", "completion": "ALLOW"}, "fixture-2"))
         self.assertIsNone(candidate_record({**fixture, "category": "invented"}, "fixture-3"))
+
+    def test_missing_exports_preserve_existing_split_artifacts(self):
+        from scripts.evaluate_adaption_exports import write_splits
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            split = root / "splits" / "adaption_held_out.jsonl"
+            split.parent.mkdir()
+            split.write_text("prior fixture", encoding="utf-8")
+            self.assertEqual(write_splits(root, [], []), {})
+            self.assertEqual(split.read_text(encoding="utf-8"), "prior fixture")
+            self.assertEqual(list(split.parent.iterdir()), [split])

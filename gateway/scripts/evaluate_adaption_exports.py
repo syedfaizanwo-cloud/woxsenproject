@@ -1,4 +1,4 @@
-﻿"""Evaluate compatible local Adaption exports without exporting raw records or guessing labels."""
+"""Evaluate compatible local Adaption exports without exporting raw records or guessing labels."""
 import argparse
 from collections import Counter, defaultdict
 from hashlib import sha256
@@ -58,6 +58,26 @@ def collect(names):
     }
 
 
+def write_splits(root, development, held_out):
+    if not development and not held_out:
+        return {}
+    destination = root / "splits"
+    destination.mkdir(exist_ok=True)
+    written = {}
+    for name, cases in (("adaption_development", development), ("adaption_held_out", held_out)):
+        payload = "".join(case.model_dump_json() + "\n" for case in cases).encode("utf-8")
+        digest = sha256(payload).hexdigest()
+        path = destination / f"{name}-{digest}.jsonl"
+        try:
+            with path.open("xb") as stream:
+                stream.write(payload)
+        except FileExistsError:
+            if path.read_bytes() != payload:
+                raise
+        written[name] = path.name
+    return written
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -66,14 +86,9 @@ def main():
     data = collect(EXPORTS)
     held_out = data.pop("held_out")
     development = data.pop("development")
-    if args.write_local_splits:
-        destination = ROOT / "splits"
-        destination.mkdir(exist_ok=True)
-        for name, cases in (("adaption_development", development), ("adaption_held_out", held_out)):
-            (destination / (name + ".jsonl")).write_text(
-                "".join(case.model_dump_json() + "\n" for case in cases), encoding="utf-8")
+    split_files = write_splits(ROOT, development, held_out) if args.write_local_splits else {}
     report = {"exports": inventory(), **data, "held_out_groups": len(held_out),
-              "development_groups": len(development),
+              "development_groups": len(development), "split_files": split_files,
               "label_provenance": "Supplied export labels, no independent review",
               "evaluated": bool(held_out)}
     if held_out:

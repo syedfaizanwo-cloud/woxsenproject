@@ -60,6 +60,7 @@
   "conflicting_groups": 0,
   "held_out_groups": 0,
   "development_groups": 0,
+  "split_files": {},
   "label_provenance": "Supplied export labels, no independent review",
   "evaluated": false
 }
