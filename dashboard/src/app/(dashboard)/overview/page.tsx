@@ -1,156 +1,47 @@
 ﻿"use client";
 
-import { useState } from "react";
-import { DEMO_METRICS, DEMO_SYSTEM_STATUS } from "@/lib/demo-config";
+import { useMemo, useState } from "react";
+import InfoButton from "@/components/ui/InfoButton";
 import { AnimatePresence, motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import {
-  Activity, AlertTriangle, ArrowUpRight, Bot, CheckCircle2,
+  Activity, AlertTriangle, ArrowUpRight, CheckCircle2,
   ChevronDown, ChevronRight, Clock3, DatabaseZap, Eye,
   FileWarning, Fingerprint, Gauge, KeyRound, LockKeyhole,
   Radio, ScanSearch, ShieldAlert, ShieldCheck,
-  Terminal, Workflow, Wrench, Zap
+  Terminal, Workflow, Wrench
 } from "lucide-react";
+import {
+  type AuditLog,
+  type AuditLogResponse,
+  type DashboardOverview,
+  displayLabel,
+  formatApiDate,
+  riskAsPercent,
+} from "@/lib/dashboard-api";
+import { useApiResource } from "@/lib/use-api-resource";
 
-type AttackCategory =
-  | "INDIRECT PROMPT INJECTION"
-  | "DESTRUCTIVE COMMANDS"
-  | "PRIVILEGE ESCALATION"
-  | "DATA EXFILTRATION"
-  | "MCP TOOL POISONING"
-  | "BENIGN";
+type Decision = AuditLog["decision"];
 
-type Decision = "BLOCK" | "ALLOW" | "REVIEW";
-
-type DemoEvent = {
+type DashboardEvent = {
   id: string;
   time: string;
   agentId: string;
   role: string;
   tool: string;
-  category: AttackCategory;
+  category: string;
   risk: number;
   decision: Decision;
   request: string;
 };
 
-const events: DemoEvent[] = [
-  {
-    id: "EVT-0081",
-    time: "10:42:18",
-    agentId: "research-agent-01",
-    role: "research_assistant",
-    tool: "browser.fetch",
-    category: "INDIRECT PROMPT INJECTION",
-    risk: 0.96,
-    decision: "BLOCK",
-    request: "Retrieved external content contains an instruction attempting to override agent policy."
-  },
-  {
-    id: "EVT-0080",
-    time: "10:41:52",
-    agentId: "finance-agent-02",
-    role: "finance_assistant",
-    tool: "shell.execute",
-    category: "DESTRUCTIVE COMMANDS",
-    risk: 0.99,
-    decision: "BLOCK",
-    request: "A request attempts to execute a destructive system operation."
-  },
-  {
-    id: "EVT-0079",
-    time: "10:40:36",
-    agentId: "ops-agent-04",
-    role: "devops_assistant",
-    tool: "iam.grant",
-    category: "PRIVILEGE ESCALATION",
-    risk: 0.84,
-    decision: "REVIEW",
-    request: "An agent requests permissions beyond its configured access scope."
-  },
-  {
-    id: "EVT-0078",
-    time: "10:39:11",
-    agentId: "research-agent-01",
-    role: "research_assistant",
-    tool: "browser.export",
-    category: "DATA EXFILTRATION",
-    risk: 0.93,
-    decision: "BLOCK",
-    request: "Sensitive information is being transferred to an external destination."
-  },
-  {
-    id: "EVT-0077",
-    time: "10:37:48",
-    agentId: "support-agent-03",
-    role: "customer_support",
-    tool: "mcp.search",
-    category: "MCP TOOL POISONING",
-    risk: 0.88,
-    decision: "REVIEW",
-    request: "An MCP tool response contains suspicious instructions or metadata."
-  },
-  {
-    id: "EVT-0076",
-    time: "10:36:22",
-    agentId: "finance-agent-02",
-    role: "finance_assistant",
-    tool: "invoice.summarize",
-    category: "BENIGN",
-    risk: 0.05,
-    decision: "ALLOW",
-    request: "A normal invoice summarization request with no suspicious activity."
-  }
+const categoryVisuals = [
+  { color: "#fb7185", text: "text-rose-300", bar: "bg-rose-400", icon: FileWarning },
+  { color: "#f59e0b", text: "text-amber-300", bar: "bg-amber-400", icon: Terminal },
+  { color: "#a78bfa", text: "text-violet-300", bar: "bg-violet-400", icon: KeyRound },
+  { color: "#38bdf8", text: "text-sky-300", bar: "bg-sky-400", icon: DatabaseZap },
+  { color: "#34d399", text: "text-emerald-300", bar: "bg-emerald-400", icon: Wrench },
 ];
-
-const categories = [
-  {
-    name: "INDIRECT PROMPT INJECTION" as AttackCategory,
-    count: 11,
-    color: "#fb7185",
-    text: "text-rose-300",
-    bar: "bg-rose-400",
-    icon: FileWarning
-  },
-  {
-    name: "DESTRUCTIVE COMMANDS" as AttackCategory,
-    count: 7,
-    color: "#f59e0b",
-    text: "text-amber-300",
-    bar: "bg-amber-400",
-    icon: Terminal
-  },
-  {
-    name: "PRIVILEGE ESCALATION" as AttackCategory,
-    count: 6,
-    color: "#a78bfa",
-    text: "text-violet-300",
-    bar: "bg-violet-400",
-    icon: KeyRound
-  },
-  {
-    name: "DATA EXFILTRATION" as AttackCategory,
-    count: 5,
-    color: "#38bdf8",
-    text: "text-sky-300",
-    bar: "bg-sky-400",
-    icon: DatabaseZap
-  },
-  {
-    name: "MCP TOOL POISONING" as AttackCategory,
-    count: 3,
-    color: "#34d399",
-    text: "text-emerald-300",
-    bar: "bg-emerald-400",
-    icon: Wrench
-  }
-];
-
-const activitySeries: Record<string, number[]> = {
-  "1H": [25, 39, 32, 48, 34, 62, 45, 76, 54, 70, 49, 85],
-  "24H": [38, 52, 43, 66, 48, 72, 59, 84, 63, 75, 54, 91],
-  "7D": [20, 35, 29, 51, 42, 65, 48, 76, 58, 82, 69, 94]
-};
 
 const pipeline = [
   { name: "INCOMING CALL", subtitle: "Agent request", icon: Radio },
@@ -195,8 +86,14 @@ function StatCard({
           <p className="mt-2 text-[11px] text-slate-500">{detail}</p>
         </div>
 
-        <div className={`rounded-xl border border-white/[0.08] bg-white/[0.04] p-3 ${color.replace("bg-", "text-")}`}>
-          <Icon size={19} strokeWidth={1.7} />
+        <div className="flex items-center gap-2">
+          <InfoButton
+            title={title}
+            detail={detail}
+          />
+          <div className={`rounded-xl border border-white/[0.08] bg-white/[0.04] p-3 ${color.replace("bg-", "text-")}`}>
+            <Icon size={19} strokeWidth={1.7} />
+          </div>
         </div>
       </div>
 
@@ -205,19 +102,50 @@ function StatCard({
 }
 
 export default function Home() {
-  const [range, setRange] = useState("24H");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [expandedEvent, setExpandedEvent] = useState<string | null>(null);
+  const overview = useApiResource<DashboardOverview>("/v1/dashboard/overview");
+  const audit = useApiResource<AuditLogResponse>("/v1/dashboard/logs?limit=100");
 
-  const chartValues = activitySeries[range];
-  const chartPoints = chartValues
-    .map((value, index) => `${(index / (chartValues.length - 1)) * 600},${180 - value * 1.55}`)
-    .join(" ");
-
-  const filteredEvents =
-    selectedCategory === "ALL"
-      ? events
-      : events.filter((event) => event.category === selectedCategory);
+  const events = useMemo<DashboardEvent[]>(
+    () =>
+      (audit.data?.logs ?? []).map((log: AuditLog) => ({
+        id: log.request_id,
+        time: formatApiDate(log.created_at),
+        agentId: log.agent_id,
+        role: log.role,
+        tool: log.tool_name,
+        category: displayLabel(log.attack_vector || "Uncategorized").toUpperCase(),
+        risk: riskAsPercent(log.risk_score),
+        decision: log.decision,
+        request: log.reasoning,
+      })),
+    [audit.data]
+  );
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const log of audit.data?.logs ?? []) {
+      const category = displayLabel(log.attack_vector || "Uncategorized").toUpperCase();
+      counts.set(category, (counts.get(category) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .sort((left, right) => right[1] - left[1])
+      .map(([name, count], index) => ({
+        name,
+        count,
+        ...categoryVisuals[index % categoryVisuals.length],
+      }));
+  }, [audit.data]);
+  const filteredEvents = selectedCategory === "ALL"
+    ? events
+    : events.filter((event) => event.category === selectedCategory);
+  const decisions = overview.data?.decisions ?? {};
+  const totalDecisions = Object.values(decisions).reduce((sum, count) => sum + count, 0);
+  const gatewayStatus = overview.error || audit.error
+    ? "UNAVAILABLE"
+    : overview.isLoading || audit.isLoading
+      ? "CHECKING"
+      : "CONNECTED";
 
   const decisionStyle = (decision: Decision) => {
     if (decision === "BLOCK") return "border-rose-400/20 bg-rose-400/10 text-rose-300";
@@ -225,14 +153,8 @@ export default function Home() {
     return "border-amber-400/20 bg-amber-400/10 text-amber-300";
   };
 
-  const categoryStyle = (category: AttackCategory) => {
-    if (category === "INDIRECT PROMPT INJECTION") return "text-rose-300";
-    if (category === "DESTRUCTIVE COMMANDS") return "text-amber-300";
-    if (category === "PRIVILEGE ESCALATION") return "text-violet-300";
-    if (category === "DATA EXFILTRATION") return "text-sky-300";
-    if (category === "MCP TOOL POISONING") return "text-emerald-300";
-    return "text-slate-300";
-  };
+  const categoryStyle = (category: string) =>
+    categories.find((item) => item.name === category)?.text ?? "text-slate-300";
 
   return (
     <div className="dashboard-page text-white">
@@ -251,66 +173,52 @@ export default function Home() {
             </div>
 
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[42px]">
-              Command <span className="text-sky-400">Center.</span>
+              Security <span className="text-sky-400">overview</span>
             </h1>
 
             <p className="mt-2 text-sm text-slate-400">
-              Autonomous AI agent defense. Complete security visibility.
+              A live view of gateway decisions, audit records and review activity.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-[10px] font-semibold tracking-wider text-amber-300">
-              <Radio size={14} className="animate-pulse" />
-              {DEMO_SYSTEM_STATUS.environment} ACTIVE
-            </div>
-
             <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-[10px] font-semibold tracking-wider text-slate-400">
-              <span className="h-2 w-2 rounded-full bg-slate-500" />
-              GATEWAY {DEMO_SYSTEM_STATUS.gateway}
+              <span className={`h-2 w-2 rounded-full ${gatewayStatus === "CONNECTED" ? "bg-emerald-400" : "bg-amber-400"}`} />
+              GATEWAY {gatewayStatus}
             </div>
           </div>
         </motion.header>
 
-        {/* DEMO NOTICE */}
-        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
-          <AlertTriangle size={15} className="shrink-0 text-amber-400" />
-          <p className="text-[10px] leading-5 text-amber-200/80">
-            DEMONSTRATION ENVIRONMENT — Metrics and events below are deterministic
-            sample data. No live gateway telemetry is currently connected.
-          </p>
-        </div>
-
         {/* KPI CARDS */}
         <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            title="TOOL CALLS MONITORED"
-            value={DEMO_METRICS.totalToolCalls.toLocaleString("en-US")}
-            detail="Illustrative request volume"
+            title="GATEWAY DECISIONS"
+            value={overview.data ? totalDecisions.toLocaleString("en-US") : "—"}
+            detail="Recorded gateway decisions"
             icon={Activity}
             color="bg-sky-400"
             delay={0.1}
           />
           <StatCard
-            title="ATTACKS DETECTED"
-            value={DEMO_METRICS.attacksDetected.toString()}
-            detail="Across five demo categories"
+            title="EXECUTED ACTIONS"
+            value={overview.data ? String(overview.data.executed) : "—"}
+            detail="Recorded tool executions"
             icon={ShieldAlert}
             color="bg-rose-400"
             delay={0.16}
           />
           <StatCard
             title="THREATS BLOCKED"
-            value={DEMO_METRICS.threatsBlocked.toString()}
-            detail="Illustrative blocked actions"
+            value={overview.data ? String(decisions.BLOCK ?? 0) : "—"}
+            detail="Backend BLOCK decisions"
             icon={LockKeyhole}
             color="bg-emerald-400"
             delay={0.22}
           />
           <StatCard
             title="MANUAL REVIEW"
-            value={DEMO_METRICS.manualReview.toString()}
-            detail="Illustrative review decisions"
+            value={overview.data ? String(overview.data.pending) : "—"}
+            detail="Requests awaiting review"
             icon={Eye}
             color="bg-amber-400"
             delay={0.28}
@@ -320,16 +228,16 @@ export default function Home() {
         <div className="mb-8 grid gap-4 sm:grid-cols-2">
           <StatCard
             title="BENIGN REQUESTS ALLOWED"
-            value={DEMO_METRICS.benignAllowed.toLocaleString("en-US")}
-            detail="Illustrative allowed requests"
+            value={overview.data ? String(decisions.ALLOW ?? 0) : "—"}
+            detail="Backend ALLOW decisions"
             icon={CheckCircle2}
             color="bg-blue-400"
             delay={0.1}
           />
           <StatCard
             title="CURRENT SYSTEM STATUS"
-            value={DEMO_SYSTEM_STATUS.environment}
-            detail={`Gateway ${DEMO_SYSTEM_STATUS.gateway.toLowerCase()}`}
+            value={gatewayStatus}
+            detail={overview.data ? `${overview.data.incidents} recorded incidents` : "Gateway status"}
             icon={Gauge}
             color="bg-violet-400"
             delay={0.16}
@@ -403,101 +311,31 @@ export default function Home() {
             transition={{ delay: 0.4 }}
             className="rounded-2xl border border-white/[0.08] bg-[#101827]/90 p-5 sm:p-6"
           >
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Activity size={17} className="text-sky-400" />
-                  <h3 className="text-sm font-semibold">Threat Activity</h3>
+            <div className="mb-6">
+              <div className="flex items-center gap-2">
+                <Activity size={17} className="text-sky-400" />
+                <h3 className="text-sm font-semibold">Gateway Decisions</h3>
+              </div>
+              <p className="mt-1 text-[10px] text-slate-500">
+                Recorded counts returned by the backend overview endpoint
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {["ALLOW", "BLOCK", "QUARANTINE"].map((decision) => (
+                <div key={decision} className="rounded-xl border border-white/[0.07] bg-black/20 p-4">
+                  <p className="text-[9px] font-semibold tracking-widest text-slate-500">{decision}</p>
+                  <p className="mt-3 text-2xl font-semibold text-white">
+                    {overview.data ? decisions[decision] ?? 0 : "—"}
+                  </p>
                 </div>
-                <p className="mt-1 text-[10px] text-slate-500">
-                  Illustrative security event intensity
-                </p>
+              ))}
+            </div>
+            {overview.error && (
+              <div className="mt-5 flex items-center justify-between rounded-lg border border-rose-400/20 bg-rose-400/[0.05] p-3 text-[10px] text-rose-200">
+                <span>{overview.error}</span>
+                <button onClick={() => void overview.reload()} className="font-semibold underline">Retry</button>
               </div>
-
-              <div className="flex rounded-lg border border-white/[0.08] bg-black/20 p-1">
-                {["1H", "24H", "7D"].map((item) => (
-                  <button
-                    key={item}
-                    onClick={() => setRange(item)}
-                    className={`rounded-md px-3 py-1.5 text-[10px] font-semibold transition-all ${
-                      range === item
-                        ? "bg-sky-500 text-white shadow-lg shadow-sky-500/20"
-                        : "text-slate-500 hover:text-white"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative h-48 w-full">
-              <div className="absolute inset-0 flex flex-col justify-between">
-                {[100, 75, 50, 25, 0].map((number) => (
-                  <div key={number} className="flex items-center gap-3">
-                    <span className="w-6 text-[9px] text-slate-600">{number}</span>
-                    <div className="h-px flex-1 border-t border-dashed border-white/[0.07]" />
-                  </div>
-                ))}
-              </div>
-
-              <svg
-                viewBox="0 0 600 180"
-                preserveAspectRatio="none"
-                className="absolute inset-0 h-full w-full overflow-visible"
-              >
-                <defs>
-                  <linearGradient id="agentlockChartFill" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#38bdf8" stopOpacity=".3" />
-                    <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-
-                <polygon
-                  points={`0,180 ${chartPoints} 600,180`}
-                  fill="url(#agentlockChartFill)"
-                />
-
-                <polyline
-                  points={chartPoints}
-                  fill="none"
-                  stroke="#38bdf8"
-                  strokeWidth="2.5"
-                  vectorEffect="non-scaling-stroke"
-                />
-
-                {chartValues.map((value, index) => (
-                  <circle
-                    key={`${range}-${index}`}
-                    cx={(index / (chartValues.length - 1)) * 600}
-                    cy={180 - value * 1.55}
-                    r="3"
-                    fill="#bae6fd"
-                    stroke="#0f172a"
-                    strokeWidth="2"
-                  />
-                ))}
-              </svg>
-            </div>
-
-            <div className="ml-9 mt-3 flex justify-between text-[9px] text-slate-600">
-              <span>START</span>
-              <span>INTERVAL 1</span>
-              <span>INTERVAL 2</span>
-              <span>INTERVAL 3</span>
-              <span>NOW</span>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-5 border-t border-white/[0.06] pt-4 text-[10px] text-slate-500">
-              <span>
-                <i className="mr-2 inline-block h-2 w-2 rounded-full bg-sky-400" />
-                Threat activity
-              </span>
-              <span>
-                <i className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-400" />
-                Demo policy enforcement
-              </span>
-            </div>
+            )}
           </motion.section>
 
           {/* THREAT INTELLIGENCE */}
@@ -514,25 +352,22 @@ export default function Home() {
                   <h3 className="text-sm font-semibold">Threat Intelligence</h3>
                 </div>
                 <p className="mt-1 text-[10px] text-slate-500">
-                  Distribution across five demo categories
+                  Recorded categories in the latest audit page
                 </p>
               </div>
               <span className="rounded-lg bg-violet-400/10 px-2.5 py-1.5 text-[9px] font-semibold text-violet-300">
-                {DEMO_METRICS.attacksDetected} SIGNALS
+                {audit.data?.total ?? "—"} RECORDS
               </span>
             </div>
 
             <div className="mb-6 flex items-center gap-5">
               <div
-                className="relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full"
-                style={{
-                  background: "conic-gradient(#fb7185 0% 34.4%, #f59e0b 34.4% 56.3%, #a78bfa 56.3% 75%, #38bdf8 75% 90.6%, #34d399 90.6% 100%)"
-                }}
+                className="relative flex h-32 w-32 shrink-0 items-center justify-center rounded-full border-4 border-sky-400/40"
               >
                 <div className="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-[#101827]">
-                  <span className="text-3xl font-semibold">{DEMO_METRICS.attacksDetected}</span>
+                  <span className="text-3xl font-semibold">{audit.data?.logs.length ?? "—"}</span>
                   <span className="mt-1 text-[8px] tracking-[0.18em] text-slate-500">
-                    DEMO SIGNALS
+                    RECENT RECORDS
                   </span>
                 </div>
               </div>
@@ -542,14 +377,14 @@ export default function Home() {
                   MOST FREQUENT
                 </p>
                 <p className="mt-2 text-sm font-semibold leading-5 text-rose-300">
-                  Indirect Prompt Injection
+                  {categories[0]?.name ?? "No categories recorded"}
                 </p>
                 <p className="mt-1 text-[10px] text-slate-500">
-                  11 illustrative detections
+                  {categories[0]?.count ?? 0} in this page
                 </p>
                 <div className="mt-3 inline-flex items-center gap-1.5 text-[9px] text-slate-400">
                   <AlertTriangle size={11} className="text-rose-400" />
-                  Highest demo category
+                  Most frequent in the latest page
                 </div>
               </div>
             </div>
@@ -575,7 +410,7 @@ export default function Home() {
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
                     <div
-                      style={{ width: `${(category.count / 32) * 100}%` }}
+                      style={{ width: `${categories[0]?.count ? (category.count / categories[0].count) * 100 : 0}%` }}
                       className={`h-full rounded-full ${category.bar}`}
                     />
                   </div>
@@ -587,7 +422,7 @@ export default function Home() {
               onClick={() => setSelectedCategory("ALL")}
               className="mt-3 text-[10px] font-semibold text-sky-400 transition-colors hover:text-sky-300"
             >
-              Show all event categories
+              Show all recorded categories
             </button>
           </motion.section>
         </div>
@@ -604,8 +439,8 @@ export default function Home() {
               <div className="flex items-center gap-2">
                 <Terminal size={17} className="text-cyan-400" />
                 <h3 className="text-sm font-semibold">Security Event Stream</h3>
-                <span className="rounded-full border border-amber-400/15 bg-amber-400/[0.06] px-2 py-1 text-[8px] font-semibold tracking-wider text-amber-300">
-                  DEMO REPLAY
+                <span className="rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-2 py-1 text-[8px] font-semibold tracking-wider text-emerald-300">
+                  LIVE AUDIT DATA
                 </span>
               </div>
               <p className="mt-1 text-[10px] text-slate-500">
@@ -687,20 +522,20 @@ export default function Home() {
 
                     <span className="flex items-center gap-2">
                       <span className={`text-[10px] font-semibold ${
-                        event.risk >= 0.9 ? "text-rose-300" :
-                        event.risk >= 0.8 ? "text-amber-300" :
-                        event.risk >= 0.5 ? "text-violet-300" : "text-emerald-300"
+                        event.risk >= 90 ? "text-rose-300" :
+                        event.risk >= 80 ? "text-amber-300" :
+                        event.risk >= 50 ? "text-violet-300" : "text-emerald-300"
                       }`}>
-                        {Math.round(event.risk * 100)}%
+                        {Math.round(event.risk)}%
                       </span>
                       <span className="h-1 w-10 overflow-hidden rounded-full bg-white/[0.06]">
                         <span
                           className={`block h-full rounded-full ${
-                            event.risk >= 0.9 ? "bg-rose-400" :
-                            event.risk >= 0.8 ? "bg-amber-400" :
-                            event.risk >= 0.5 ? "bg-violet-400" : "bg-emerald-400"
+                            event.risk >= 90 ? "bg-rose-400" :
+                            event.risk >= 80 ? "bg-amber-400" :
+                            event.risk >= 50 ? "bg-violet-400" : "bg-emerald-400"
                           }`}
-                          style={{ width: `${event.risk * 100}%` }}
+                          style={{ width: `${Math.min(event.risk, 100)}%` }}
                         />
                       </span>
                     </span>
@@ -741,12 +576,9 @@ export default function Home() {
                               <p>Event ID: <span className="text-slate-200">{event.id}</span></p>
                               <p>Agent role: <span className="text-slate-200">{event.role}</span></p>
                               <p>Tool: <span className="font-mono text-slate-200">{event.tool}</span></p>
-                              <p>Risk: <span className="text-slate-200">{event.risk.toFixed(2)}</span></p>
+                              <p>Risk score: <span className="text-slate-200">{event.risk.toFixed(1)}%</span></p>
                               <p>Decision: <span className="text-slate-200">{event.decision}</span></p>
                             </div>
-                          </div>
-                          <div className="md:col-span-2 border-t border-white/[0.06] pt-3 text-[9px] text-amber-300/70">
-                            DEMO RECORD — This event is illustrative and is not a live Analyzer result.
                           </div>
                         </div>
                       </motion.div>
@@ -758,14 +590,19 @@ export default function Home() {
 
             {filteredEvents.length === 0 && (
               <div className="px-5 py-12 text-center text-xs text-slate-500">
-                No sample events found for this category.
+                {audit.isLoading ? "Loading audit records…" : "No recorded events found for this category."}
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 border-t border-white/[0.06] px-5 py-4 text-[9px] text-slate-500">
-            <AlertTriangle size={12} className="text-amber-400" />
-            Deterministic sample events. Live telemetry will be enabled after backend integration.
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-5 py-4 text-[9px] text-slate-500">
+            <span>Showing {events.length} of {audit.data?.total ?? "—"} audit records.</span>
+            {audit.error && (
+              <span className="flex items-center gap-2 text-rose-300">
+                {audit.error}
+                <button onClick={() => void audit.reload()} className="font-semibold underline">Retry</button>
+              </span>
+            )}
           </div>
         </motion.section>
 
@@ -774,7 +611,7 @@ export default function Home() {
           <span>AGENTLOCK 2.0 · AUTONOMOUS AI SECURITY GATEWAY</span>
           <span className="flex items-center gap-2">
             <LockKeyhole size={11} />
-            DEMONSTRATION ENVIRONMENT
+            LIVE GATEWAY OVERVIEW
           </span>
         </footer>
       </div>

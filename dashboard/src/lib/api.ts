@@ -1,4 +1,25 @@
-﻿const API_BASE_URL = process.env.NEXT_PUBLIC_AGENTLOCK_API_URL?.replace(/\/+$/, "");
+const BROWSER_REQUEST_HEADER = "X-AgentLock-Request";
+const SESSION_LOCK_NAME = "agentlock-session";
+let refreshRequest: Promise<boolean> | undefined;
+
+async function refreshSession(): Promise<boolean> {
+  const refresh = async () => {
+    try {
+      await request<unknown>("/v1/auth/refresh", { method: "POST" }, false);
+      return true;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        return false;
+      }
+      throw error;
+    }
+  };
+
+  if (typeof navigator !== "undefined" && navigator.locks) {
+    return navigator.locks.request(SESSION_LOCK_NAME, refresh);
+  }
+  return refresh();
+}
 
 export class ApiError extends Error {
   status: number;
@@ -14,26 +35,44 @@ export class ApiError extends Error {
 
 async function request<T>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  retryAfterRefresh = true,
+  timeoutMs = 10_000
 ): Promise<T> {
-  if (!API_BASE_URL) {
-    throw new Error(
-      "Backend URL is not configured. Set NEXT_PUBLIC_AGENTLOCK_API_URL."
-    );
-  }
-
   try {
     const response = await fetch(
-      `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`,
+      path.startsWith("/") ? path : `/${path}`,
       {
         ...options,
+        credentials: "include",
+        redirect: "error",
+        signal: options.signal ?? AbortSignal.timeout(timeoutMs),
         headers: {
           ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.method === "POST"
+            ? { [BROWSER_REQUEST_HEADER]: "1" }
+            : {}),
           ...options.headers,
         },
         cache: "no-store",
       }
     );
+
+    if (
+      response.status === 401 &&
+      retryAfterRefresh &&
+      !["/v1/auth/login", "/v1/auth/check", "/v1/auth/refresh", "/v1/auth/logout"].includes(
+        path.split("?")[0]
+      )
+    ) {
+      refreshRequest ??= refreshSession().finally(() => {
+        refreshRequest = undefined;
+      });
+
+      if (await refreshRequest) {
+        return request<T>(path, options, false, timeoutMs);
+      }
+    }
 
     const text = await response.text();
 
@@ -74,17 +113,18 @@ async function request<T>(
 }
 
 export const api = {
-  get<T>(path: string): Promise<T> {
-    return request<T>(path, { method: "GET" });
+  get<T>(path: string, timeoutMs?: number): Promise<T> {
+    return request<T>(path, { method: "GET" }, true, timeoutMs);
   },
 
   post<TResponse, TBody = unknown>(
     path: string,
-    body?: TBody
+    body?: TBody,
+    timeoutMs?: number
   ): Promise<TResponse> {
     return request<TResponse>(path, {
       method: "POST",
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-    });
+    }, true, timeoutMs);
   },
 };

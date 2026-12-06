@@ -10,17 +10,34 @@ import {
   Save,
   Activity,
   LockKeyhole,
-  AlertTriangle,
   CheckCircle2,
-  Radio,
   Sun,
   Moon,
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
+import { type GatewayReadiness, parseGatewayReadiness } from "@/lib/dashboard-api";
+import { useApiResource } from "@/lib/use-api-resource";
+
+type ProviderStatus = {
+  configured?: boolean;
+  model?: string;
+  reachable?: boolean;
+  model_listed?: boolean;
+};
+
+type DatasetInventoryItem = {
+  name: string;
+  status: string;
+  records?: number;
+};
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
-  const [mode, setMode] = useState("DEMO");
+  const readiness = useApiResource<GatewayReadiness>("/ready");
+  const provider = useApiResource<ProviderStatus>("/v1/enterprise/provider");
+  const datasets = useApiResource<DatasetInventoryItem[]>("/v1/enterprise/datasets");
+  const sandbox = useApiResource<Record<string, unknown>>("/v1/enterprise/state");
+  const readinessInfo = readiness.data ?? parseGatewayReadiness(readiness.errorData);
   const [approval, setApproval] = useState(true);
   const [notifications, setNotifications] = useState(true);
   const [threshold, setThreshold] = useState(75);
@@ -33,30 +50,41 @@ export default function SettingsPage() {
   const [alarmSaved, setAlarmSaved] = useState(false);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("agentlock-alarm-settings");
+    let active = true;
 
-      if (stored) {
-        const preferences = JSON.parse(stored);
+    void Promise.resolve().then(() => {
+      if (!active) return;
 
-        if (typeof preferences.enabled === "boolean") {
-          setAlarmEnabled(preferences.enabled);
+      try {
+        const stored = localStorage.getItem("agentlock-alarm-settings");
+
+        if (stored) {
+          const preferences = JSON.parse(stored);
+
+          if (typeof preferences.enabled === "boolean") {
+            setAlarmEnabled(preferences.enabled);
+          }
+
+          if (typeof preferences.url === "string") {
+            setAlarmUrl(preferences.url);
+          }
+
+          if (
+            typeof preferences.volume === "number" &&
+            Number.isFinite(preferences.volume)
+          ) {
+            setAlarmVolume(Math.max(0, Math.min(100, preferences.volume)));
+          }
         }
-
-        if (typeof preferences.url === "string") {
-          setAlarmUrl(preferences.url);
-        }
-
-        if (
-          typeof preferences.volume === "number" &&
-          Number.isFinite(preferences.volume)
-        ) {
-          setAlarmVolume(Math.max(0, Math.min(100, preferences.volume)));
-        }
+      } catch {
+        setAlarmMessage("Could not load saved alarm preferences.");
       }
-    } catch {
-      setAlarmMessage("Could not load saved alarm preferences.");
-    }
+
+    });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const sliderProgress = ((threshold - 50) / 50) * 100;
@@ -156,15 +184,14 @@ export default function SettingsPage() {
           </h1>
 
           <p className="mt-2 max-w-xl text-sm text-slate-300">
-            Configure security policies, gateway preferences and system
-            behaviour.
+            Review gateway readiness and adjust browser-only dashboard preferences.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-400/[0.07] px-4 py-2">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
-          <span className="text-[10px] font-bold tracking-wider text-amber-200">
-            DEMO ENVIRONMENT
+        <div className="flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-4 py-2">
+          <span className={`h-2 w-2 rounded-full ${readiness.data ? "bg-emerald-400" : readiness.error ? "bg-rose-400" : "animate-pulse bg-amber-400"}`} />
+          <span className="text-[10px] font-bold tracking-wider text-slate-200">
+            GATEWAY {readinessInfo?.status?.toUpperCase() ?? (readiness.error ? "UNAVAILABLE" : "CHECKING")}
           </span>
         </div>
       </header>
@@ -173,20 +200,23 @@ export default function SettingsPage() {
       <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <div className={`${glass} p-5`}>
           <div className="flex items-center justify-between">
-            <div className="rounded-xl border border-rose-300/15 bg-rose-400/[0.08] p-3 text-rose-300">
+            <div className={`rounded-xl border p-3 ${readiness.error ? "border-rose-300/15 bg-rose-400/[0.08] text-rose-300" : "border-emerald-300/15 bg-emerald-400/[0.08] text-emerald-300"}`}>
               <Server size={21} />
             </div>
-            <span className="rounded-full bg-rose-400/10 px-3 py-1 text-[9px] font-bold text-rose-300">
-              OFFLINE
+            <span className={`rounded-full px-3 py-1 text-[9px] font-bold ${readiness.error ? "bg-rose-400/10 text-rose-300" : "bg-emerald-400/10 text-emerald-300"}`}>
+              {readiness.isLoading ? "CHECKING" : readiness.error ? "UNAVAILABLE" : readinessInfo?.status?.toUpperCase() ?? "READY"}
             </span>
           </div>
           <p className="mt-5 text-xs text-slate-300">Gateway Connection</p>
-          <p className="mt-1 text-xl font-bold text-rose-300">
-            NOT CONNECTED
+          <p className={`mt-1 text-xl font-bold ${readiness.error ? "text-rose-300" : "text-emerald-300"}`}>
+            {readinessInfo?.status?.toUpperCase() ?? (readiness.error ? "UNAVAILABLE" : "CHECKING")}
           </p>
           <p className="mt-2 text-[11px] text-slate-400">
-            Waiting for backend integration
+            {readiness.error ?? "Live status from the gateway readiness endpoint"}
           </p>
+          {readiness.error && (
+            <button onClick={() => void readiness.reload()} className="mt-3 text-[10px] font-semibold text-sky-300 underline">Retry readiness check</button>
+          )}
         </div>
 
         <div className={`${glass} p-5`}>
@@ -200,7 +230,7 @@ export default function SettingsPage() {
           </div>
           <p className="mt-5 text-xs text-slate-300">Security Interface</p>
           <p className="mt-1 text-xl font-bold text-sky-200">
-            DEMO READY
+            LOCAL PREFERENCES
           </p>
           <p className="mt-2 text-[11px] text-slate-400">
             Frontend policy controls available
@@ -222,6 +252,81 @@ export default function SettingsPage() {
             Current browser session settings
           </p>
         </div>
+      </section>
+
+      {readinessInfo?.checks && (
+        <section className={`${glass} mt-4 p-5`}>
+          <h2 className="text-sm font-bold">Dependency Readiness</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {Object.entries(readinessInfo.checks).map(([name, ready]) => (
+              <div key={name} className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-black/20 px-4 py-3">
+                <span className="text-xs text-slate-300">{name}</span>
+                <span className={`text-[9px] font-bold ${ready ? "text-emerald-300" : "text-rose-300"}`}>
+                  {ready ? "READY" : "UNAVAILABLE"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className={`${glass} mt-6 p-5 sm:p-7`}>
+        <div className="mb-5">
+          <h2 className="text-base font-bold">Backend Integrations</h2>
+          <p className="mt-1 text-xs text-slate-400">
+            Read-only provider, dataset and synthetic sandbox status from the gateway.
+          </p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="rounded-2xl border border-white/[0.08] bg-black/20 p-4">
+            <p className="text-[9px] font-semibold tracking-widest text-slate-400">AI PROVIDER</p>
+            <p className="mt-3 text-sm font-semibold text-white">
+              {provider.data?.model ?? (provider.isLoading ? "Checking…" : "Unavailable")}
+            </p>
+            <p className="mt-2 text-[10px] text-slate-400">
+              {provider.data
+                ? `Configured: ${provider.data.configured ? "Yes" : "No"} · Reachable: ${provider.data.reachable ? "Yes" : "No"}`
+                : provider.error ?? "Provider status was not returned."}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-white/[0.08] bg-black/20 p-4">
+            <p className="text-[9px] font-semibold tracking-widest text-slate-400">DATASETS</p>
+            <p className="mt-3 text-sm font-semibold text-white">
+              {datasets.data
+                ? datasets.data.some((dataset) => dataset.status === "IMPORTED") ? "Imported exports available" : "NOT IMPORTED"
+                : datasets.isLoading ? "Checking…" : "Unavailable"}
+            </p>
+            <p className="mt-2 break-all text-[10px] text-slate-400">
+              {datasets.data
+                ? datasets.data.map((dataset) => `${dataset.name}: ${dataset.status}${dataset.status === "IMPORTED" && dataset.records !== undefined ? ` (${dataset.records} records)` : ""}`).join(" · ") || "No dataset exports returned."
+                : datasets.error ?? ""}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-white/[0.08] bg-black/20 p-4">
+            <p className="text-[9px] font-semibold tracking-widest text-slate-400">SYNTHETIC SANDBOX</p>
+            <p className="mt-3 text-sm font-semibold text-white">
+              {sandbox.data ? "State retrieved" : sandbox.isLoading ? "Checking…" : "Unavailable"}
+            </p>
+            <p className="mt-2 text-[10px] text-slate-400">
+              {sandbox.data ? `${Object.keys(sandbox.data).length} mode state(s) returned.` : sandbox.error ?? ""}
+            </p>
+          </div>
+        </div>
+        {(provider.error || datasets.error || sandbox.error) && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[10px] text-amber-200">
+            <span>Some administrator-only integration data could not be loaded. Confirm the signed-in role has access.</span>
+            <button
+              onClick={() => {
+                void provider.reload();
+                void datasets.reload();
+                void sandbox.reload();
+              }}
+              className="font-semibold underline"
+            >
+              Retry integration checks
+            </button>
+          </div>
+        )}
       </section>
 
       {/* APPEARANCE */}
@@ -319,81 +424,26 @@ export default function SettingsPage() {
             <div>
               <h2 className="text-base font-bold">Gateway Configuration</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Environment and connection preferences
+                Read-only connection details for the configured backend
               </p>
             </div>
-          </div>
-
-          <div className="mt-7">
-            <label className="text-xs font-semibold text-slate-200">
-              Operating Mode
-            </label>
-
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <button
-                onClick={() => setMode("DEMO")}
-                className={`rounded-xl border p-4 text-left transition ${
-                  mode === "DEMO"
-                    ? "border-sky-300/40 bg-sky-400/[0.10] text-sky-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                    : "border-white/[0.10] bg-white/[0.02] text-slate-400 hover:bg-white/[0.05]"
-                }`}
-              >
-                <Activity size={18} />
-                <p className="mt-3 text-sm font-bold">Demo Mode</p>
-                <p className="mt-1 text-[10px] text-slate-400">
-                  Simulated environment
-                </p>
-              </button>
-
-              <button
-                disabled
-                aria-disabled="true"
-                title="Live Mode requires a connected FastAPI gateway"
-                className="cursor-not-allowed rounded-xl border border-white/[0.08] bg-slate-950/20 p-4 text-left opacity-50"
-              >
-                <Radio size={18} className="text-slate-500" />
-                <p className="mt-3 text-sm font-bold">Live Mode</p>
-                <p className="mt-1 text-[10px] text-rose-300">
-                  Unavailable · Gateway Offline
-                </p>
-              </button>
-            </div>
-
-            {mode === "LIVE" && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] p-3 text-[11px] leading-5 text-amber-200">
-                <AlertTriangle size={15} className="mt-0.5 shrink-0" />
-                Live mode is selected as a preference only. The gateway is
-                not connected, and real protection is not active.
-              </div>
-            )}
-
-            {mode === "DEMO" && (
-              <p className="mt-3 text-[11px] text-slate-400">
-                Demo mode uses simulated frontend data. No real gateway
-                requests are processed.
-              </p>
-            )}
           </div>
 
           <div className="mt-7 border-t border-white/[0.08] pt-6">
-            <label className="text-xs font-semibold text-slate-200">
-              Gateway API Endpoint
-            </label>
-
+            <label className="text-xs font-semibold text-slate-200">Gateway API Endpoint</label>
             <div className="mt-3 flex items-center gap-3 rounded-xl border border-white/[0.10] bg-slate-950/40 px-4 py-3">
               <LockKeyhole size={15} className="shrink-0 text-slate-400" />
               <input
                 readOnly
-                value="http://localhost:8000"
+                value="Same-origin via frontend proxy (/v1/*, /ready)"
                 className="min-w-0 flex-1 bg-transparent text-xs text-slate-300 outline-none"
               />
-              <span className="text-[9px] font-bold text-rose-300">
-                OFFLINE
+              <span className={`text-[9px] font-bold ${readiness.error ? "text-rose-300" : "text-emerald-300"}`}>
+                {readiness.error ? "UNAVAILABLE" : readiness.isLoading ? "CHECKING" : "CONNECTED"}
               </span>
             </div>
-
             <p className="mt-2 text-[10px] text-slate-400">
-              Displayed development endpoint. Connection has not been verified.
+              The dashboard reads security decisions and agent state from this gateway.
             </p>
           </div>
         </div>
@@ -405,9 +455,9 @@ export default function SettingsPage() {
               <SlidersHorizontal size={19} />
             </div>
             <div>
-              <h2 className="text-base font-bold">Security Policies</h2>
+              <h2 className="text-base font-bold">Local Policy Preview</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Adjust local demo policy preferences
+                Browser-only controls; these values do not change backend policy.
               </p>
             </div>
           </div>
@@ -443,9 +493,7 @@ export default function SettingsPage() {
             </div>
 
             <p className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 text-[11px] leading-5 text-slate-300">
-              Higher thresholds require a higher risk score before an action
-              is classified as high risk. This setting currently affects only
-              the frontend demo configuration.
+              Preview threshold only. The gateway remains authoritative for all risk scores and policy decisions.
             </p>
           </div>
 
@@ -620,7 +668,7 @@ export default function SettingsPage() {
         )}
 
         <p className="mt-5 border-t border-white/[0.08] pt-4 text-[10px] leading-5 text-slate-400">
-          Automatic playback: BLOCK and REVIEW decisions. ALLOW decisions remain silent.
+          Local alarm preference applies to BLOCK and QUARANTINE notifications; ALLOW remains silent.
         </p>
       </section>
       {/* CONFIGURATION SUMMARY */}
@@ -645,7 +693,7 @@ export default function SettingsPage() {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {[
-            { label: "Operating Mode", value: mode },
+            { label: "Gateway Readiness", value: readinessInfo?.status?.toUpperCase() ?? "Unavailable" },
             { label: "Risk Threshold", value: `${threshold}/100` },
             { label: "Human Approval", value: approval ? "Enabled" : "Disabled" },
             { label: "Notifications", value: notifications ? "Enabled" : "Disabled" },
@@ -674,7 +722,7 @@ export default function SettingsPage() {
           {saved && (
             <p className="flex items-center gap-2 text-xs text-emerald-300">
               <CheckCircle2 size={15} />
-              Configuration saved for this demo session.
+              Local preference saved for this browser session.
             </p>
           )}
         </div>

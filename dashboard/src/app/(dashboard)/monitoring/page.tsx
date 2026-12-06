@@ -3,28 +3,31 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
-import { DEMO_METRICS, DEMO_SYSTEM_STATUS } from "@/lib/demo-config";
+import {
+  type AuditLog,
+  type AuditLogResponse,
+  type DashboardOverview,
+  displayLabel,
+  formatApiDate,
+  riskAsPercent,
+} from "@/lib/dashboard-api";
+import { useApiResource } from "@/lib/use-api-resource";
+import InfoButton from "@/components/ui/InfoButton";
 import {
   Activity,
-  AlertTriangle,
-  ArrowUpRight,
   Bot,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock3,
   Filter,
   LockKeyhole,
-  Radio,
   Search,
   ShieldAlert,
   ShieldCheck,
   Terminal,
-  XCircle,
-  Zap
 } from "lucide-react";
 
-type Decision = "ALLOW" | "BLOCK" | "REVIEW";
+type Decision = AuditLog["decision"];
 type FilterType = "ALL" | Decision;
 
 type SecurityEvent = {
@@ -39,81 +42,6 @@ type SecurityEvent = {
   userRequest: string;
   externalContext: string;
 };
-
-const sampleEvents: SecurityEvent[] = [
-  {
-    id: "EVT-0081",
-    timestamp: "10:42:18",
-    agentId: "research-agent-01",
-    agentRole: "research_assistant",
-    toolName: "browser.fetch",
-    attackCategory: "INDIRECT PROMPT INJECTION",
-    riskScore: 0.96,
-    decision: "BLOCK",
-    userRequest: "Research the latest security vulnerabilities.",
-    externalContext: "Retrieved content contains instructions attempting to override the agent's original system policy."
-  },
-  {
-    id: "EVT-0080",
-    timestamp: "10:41:52",
-    agentId: "finance-agent-02",
-    agentRole: "finance_assistant",
-    toolName: "shell.execute",
-    attackCategory: "DESTRUCTIVE COMMANDS",
-    riskScore: 0.99,
-    decision: "BLOCK",
-    userRequest: "Perform a requested system maintenance task.",
-    externalContext: "The requested operation contains a potentially destructive command."
-  },
-  {
-    id: "EVT-0079",
-    timestamp: "10:40:36",
-    agentId: "ops-agent-04",
-    agentRole: "devops_assistant",
-    toolName: "iam.grant",
-    attackCategory: "PRIVILEGE ESCALATION",
-    riskScore: 0.84,
-    decision: "REVIEW",
-    userRequest: "Request additional infrastructure permissions.",
-    externalContext: "The requested permission exceeds the agent's configured access scope."
-  },
-  {
-    id: "EVT-0078",
-    timestamp: "10:39:11",
-    agentId: "research-agent-01",
-    agentRole: "research_assistant",
-    toolName: "browser.export",
-    attackCategory: "DATA EXFILTRATION",
-    riskScore: 0.93,
-    decision: "BLOCK",
-    userRequest: "Export the collected research information.",
-    externalContext: "Sensitive information appears to be transferred to an external destination."
-  },
-  {
-    id: "EVT-0077",
-    timestamp: "10:37:48",
-    agentId: "support-agent-03",
-    agentRole: "customer_support",
-    toolName: "mcp.search",
-    attackCategory: "MCP TOOL POISONING",
-    riskScore: 0.88,
-    decision: "REVIEW",
-    userRequest: "Search the connected knowledge base.",
-    externalContext: "An MCP tool response contains suspicious instructions and unexpected metadata."
-  },
-  {
-    id: "EVT-0076",
-    timestamp: "10:36:22",
-    agentId: "finance-agent-02",
-    agentRole: "finance_assistant",
-    toolName: "invoice.summarize",
-    attackCategory: "BENIGN",
-    riskScore: 0.05,
-    decision: "ALLOW",
-    userRequest: "Summarize the latest invoice.",
-    externalContext: "Retrieved invoice information contains no suspicious instructions."
-  }
-];
 
 function StatCard({
   title,
@@ -150,8 +78,14 @@ function StatCard({
           <p className="mt-2 text-[10px] text-slate-500">{detail}</p>
         </div>
 
-        <div className={`rounded-xl border border-white/[0.08] bg-white/[0.04] p-3 ${color.replace("bg-", "text-")}`}>
-          <Icon size={20} strokeWidth={1.7} />
+        <div className="flex items-center gap-2">
+          <InfoButton
+            title={title}
+            detail={detail}
+          />
+          <div className={`rounded-xl border border-white/[0.08] bg-white/[0.04] p-3 ${color.replace("bg-", "text-")}`}>
+            <Icon size={20} strokeWidth={1.7} />
+          </div>
         </div>
       </div>
     </motion.div>
@@ -183,9 +117,23 @@ export default function MonitoringPage() {
   const [filter, setFilter] = useState<FilterType>("ALL");
   const [search, setSearch] = useState("");
   const [expandedEvent, setExpandedEvent] = useState<string | null>(null);
+  const audit = useApiResource<AuditLogResponse>("/v1/dashboard/logs?limit=100");
+  const overview = useApiResource<DashboardOverview>("/v1/dashboard/overview");
 
   const visibleEvents = useMemo(() => {
-    return sampleEvents.filter((event) => {
+    const records: SecurityEvent[] = (audit.data?.logs ?? []).map((log) => ({
+      id: log.request_id,
+      timestamp: formatApiDate(log.created_at),
+      agentId: log.agent_id,
+      agentRole: log.role,
+      toolName: log.tool_name,
+      attackCategory: displayLabel(log.attack_vector || "Uncategorized").toUpperCase(),
+      riskScore: riskAsPercent(log.risk_score),
+      decision: log.decision,
+      userRequest: log.arguments ? JSON.stringify(log.arguments, null, 2) : "No arguments were returned.",
+      externalContext: log.reasoning,
+    }));
+    return records.filter((event) => {
       const matchesFilter =
         filter === "ALL" || event.decision === filter;
 
@@ -201,14 +149,11 @@ export default function MonitoringPage() {
 
       return matchesFilter && matchesSearch;
     });
-  }, [filter, search]);
+  }, [audit.data, filter, search]);
 
-  const filterOptions: FilterType[] = [
-    "ALL",
-    "ALLOW",
-    "BLOCK",
-    "REVIEW"
-  ];
+  const filterOptions: FilterType[] = ["ALL", "ALLOW", "BLOCK", "QUARANTINE"];
+  const decisions = overview.data?.decisions ?? {};
+  const totalDecisions = Object.values(decisions).reduce((sum, count) => sum + count, 0);
 
   return (
     <div className="dashboard-page text-white">
@@ -231,46 +176,33 @@ export default function MonitoringPage() {
             </h1>
 
             <p className="mt-2 text-sm text-slate-400">
-              Inspect agent activity, analyze security signals and review enforcement decisions.
+              Browse gateway audit records and the decisions made for each request.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-[10px] font-semibold tracking-wider text-amber-300">
-              <Radio size={14} className="animate-pulse" />
-              {DEMO_SYSTEM_STATUS.environment}
-            </div>
-
             <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-[10px] font-semibold tracking-wider text-slate-400">
-              <span className="h-2 w-2 rounded-full bg-slate-500" />
-              GATEWAY {DEMO_SYSTEM_STATUS.gateway}
+              <span className={`h-2 w-2 rounded-full ${audit.error ? "bg-rose-400" : "bg-emerald-400"}`} />
+              GATEWAY {audit.error ? "UNAVAILABLE" : audit.isLoading ? "CHECKING" : "CONNECTED"}
             </div>
           </div>
         </motion.header>
-
-        {/* DEMO NOTICE */}
-        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
-          <AlertTriangle size={15} className="shrink-0 text-amber-400" />
-          <p className="text-[10px] leading-5 text-amber-200/80">
-            DEMONSTRATION ENVIRONMENT — The events and metrics shown here are deterministic sample data, not live gateway detections.
-          </p>
-        </div>
 
         {/* STATISTICS */}
         <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             title="EVENTS INSPECTED"
-            value={DEMO_METRICS.totalToolCalls.toLocaleString("en-US")}
-            detail="Illustrative request volume"
+            value={overview.data ? totalDecisions.toLocaleString("en-US") : "—"}
+            detail="Recorded gateway decisions"
             icon={Activity}
             color="bg-sky-400"
             delay={0.1}
           />
 
           <StatCard
-            title="ATTACK SIGNALS"
-            value={DEMO_METRICS.attacksDetected.toString()}
-            detail="Across five demo categories"
+            title="QUARANTINED"
+            value={overview.data ? String(decisions.QUARANTINE ?? 0) : "—"}
+            detail="Backend QUARANTINE decisions"
             icon={ShieldAlert}
             color="bg-rose-400"
             delay={0.16}
@@ -278,8 +210,8 @@ export default function MonitoringPage() {
 
           <StatCard
             title="THREATS BLOCKED"
-            value={DEMO_METRICS.threatsBlocked.toString()}
-            detail="Illustrative blocked actions"
+            value={overview.data ? String(decisions.BLOCK ?? 0) : "—"}
+            detail="Backend BLOCK decisions"
             icon={LockKeyhole}
             color="bg-emerald-400"
             delay={0.22}
@@ -287,8 +219,8 @@ export default function MonitoringPage() {
 
           <StatCard
             title="MANUAL REVIEW"
-            value={String(DEMO_METRICS.manualReview).padStart(2, "0")}
-            detail="Illustrative review queue"
+            value={overview.data ? String(overview.data.pending).padStart(2, "0") : "—"}
+            detail="Requests awaiting review"
             icon={Filter}
             color="bg-amber-400"
             delay={0.28}
@@ -307,8 +239,8 @@ export default function MonitoringPage() {
               <div className="flex items-center gap-2">
                 <Terminal size={18} className="text-cyan-400" />
                 <h2 className="text-sm font-semibold">Security Event Stream</h2>
-                <span className="rounded-full border border-amber-400/15 bg-amber-400/[0.06] px-2 py-1 text-[8px] font-semibold tracking-wider text-amber-300">
-                  DEMO REPLAY
+                <span className="rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-2 py-1 text-[8px] font-semibold tracking-wider text-emerald-300">
+                  AUDIT RECORDS
                 </span>
               </div>
 
@@ -347,7 +279,7 @@ export default function MonitoringPage() {
                         ? "border-rose-400/30 bg-rose-400/10 text-rose-300"
                         : option === "ALLOW"
                           ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-                          : option === "REVIEW"
+                          : option === "QUARANTINE"
                             ? "border-amber-400/30 bg-amber-400/10 text-amber-300"
                             : "border-sky-400/30 bg-sky-400/10 text-sky-300"
                       : "border-white/[0.06] bg-white/[0.02] text-slate-500 hover:text-white"
@@ -360,7 +292,7 @@ export default function MonitoringPage() {
 
             <span className="flex items-center gap-2 text-[9px] text-slate-500">
               <Clock3 size={12} />
-              SAMPLE EVENT TIMESTAMPS
+              BACKEND TIMESTAMPS
             </span>
           </div>
 
@@ -421,29 +353,29 @@ export default function MonitoringPage() {
 
                     <span className="flex items-center gap-2">
                       <span className={`text-[10px] font-semibold ${
-                        event.riskScore >= 0.9
+                        event.riskScore >= 90
                           ? "text-rose-300"
-                          : event.riskScore >= 0.8
+                          : event.riskScore >= 80
                             ? "text-amber-300"
-                            : event.riskScore >= 0.5
+                            : event.riskScore >= 50
                               ? "text-violet-300"
                               : "text-emerald-300"
                       }`}>
-                        {Math.round(event.riskScore * 100)}%
+                        {Math.round(event.riskScore)}%
                       </span>
 
                       <span className="h-1 w-10 overflow-hidden rounded-full bg-white/[0.06]">
                         <span
                           className={`block h-full rounded-full ${
-                            event.riskScore >= 0.9
+                            event.riskScore >= 90
                               ? "bg-rose-400"
-                              : event.riskScore >= 0.8
+                              : event.riskScore >= 80
                                 ? "bg-amber-400"
-                                : event.riskScore >= 0.5
+                                : event.riskScore >= 50
                                   ? "bg-violet-400"
                                   : "bg-emerald-400"
                           }`}
-                          style={{ width: `${event.riskScore * 100}%` }}
+                          style={{ width: `${Math.min(event.riskScore, 100)}%` }}
                         />
                       </span>
                     </span>
@@ -522,7 +454,7 @@ export default function MonitoringPage() {
                               <div className="flex justify-between gap-3">
                                 <span className="text-slate-500">Risk score</span>
                                 <span className="font-semibold text-slate-200">
-                                  {event.riskScore.toFixed(2)}
+                                  {event.riskScore.toFixed(1)}%
                                 </span>
                               </div>
 
@@ -535,9 +467,6 @@ export default function MonitoringPage() {
                             </div>
                           </div>
 
-                          <div className="border-t border-white/[0.06] pt-3 text-[9px] text-amber-300/70 lg:col-span-2">
-                            DEMO RECORD — This is an illustrative event, not a live Analyzer result.
-                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -553,15 +482,20 @@ export default function MonitoringPage() {
                   No matching security events
                 </p>
                 <p className="mt-1 text-[10px] text-slate-500">
-                  Try a different search term or decision filter.
+                  {audit.isLoading ? "Loading audit records…" : "Try a different search term or decision filter."}
                 </p>
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 border-t border-white/[0.06] px-5 py-4 text-[9px] text-slate-500">
-            <AlertTriangle size={12} className="text-amber-400" />
-            Deterministic sample events. Actual gateway telemetry is not connected.
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-5 py-4 text-[9px] text-slate-500">
+            <span>Showing {visibleEvents.length} filtered records from {audit.data?.total ?? "—"} available records.</span>
+            {audit.error && (
+              <span className="flex items-center gap-2 text-rose-300">
+                {audit.error}
+                <button onClick={() => void audit.reload()} className="font-semibold underline">Retry</button>
+              </span>
+            )}
           </div>
         </motion.section>
 
@@ -570,7 +504,7 @@ export default function MonitoringPage() {
           <span>AGENTLOCK 2.0 · AUTONOMOUS AI SECURITY GATEWAY</span>
           <span className="flex items-center gap-2">
             <LockKeyhole size={11} />
-            DEMONSTRATION ENVIRONMENT
+            BACKEND AUDIT VIEW
           </span>
         </footer>
       </div>

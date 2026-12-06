@@ -100,7 +100,7 @@ export default function EnterpriseAIPipeline() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[620px] overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#090909] font-sans">
+    <div className="ai-agent-pipeline mx-auto w-full max-w-[620px] overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#090909] font-sans">
       <div className="flex items-center justify-between border-b border-white/[0.06] px-[18px] py-[11px]">
         <div className="flex items-center gap-[7px]">
           <motion.span
@@ -108,11 +108,11 @@ export default function EnterpriseAIPipeline() {
             animate={{ opacity: [1, 0.2, 1] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           />
-          <span className="font-mono text-[10px] tracking-[0.1em] text-white/30">
+          <span className="font-mono text-[10px] tracking-[0.1em] text-white/55">
             AGENT PIPELINE · SIMULATION
           </span>
         </div>
-        <span className="font-mono text-[10px] text-white/[0.18]">
+        <span className="font-mono text-[10px] text-white/55">
           3 agents · 0 errors
         </span>
       </div>
@@ -143,14 +143,14 @@ export default function EnterpriseAIPipeline() {
         <AnimatedDot path={paths.p5} duration={1.4} delay={1.0} size={1.5} opacity={0.55} />
 
         <rect x="16" y="66" width="100" height="44" rx="8" fill="#141414" stroke="rgba(255,255,255,0.09)" strokeWidth="0.5" />
-        <text x="66" y="83" textAnchor="middle" fontSize="9.5" fill="rgba(255,255,255,0.28)" fontFamily="system-ui" letterSpacing=".07em">TRIGGER</text>
+        <text x="66" y="83" textAnchor="middle" fontSize="9.5" fill="rgba(255,255,255,0.55)" fontFamily="system-ui" letterSpacing=".07em">TRIGGER</text>
         <text x="66" y="100" textAnchor="middle" fontSize="12" fill="rgba(255,255,255,0.82)" fontFamily="system-ui">User Query</text>
-        <text x="66" y="122" textAnchor="middle" fontSize="8.5" fill="rgba(255,255,255,0.18)" fontFamily="monospace">node-01</text>
+        <text x="66" y="122" textAnchor="middle" fontSize="8.5" fill="rgba(255,255,255,0.45)" fontFamily="monospace">node-01</text>
 
         <rect x="158" y="66" width="110" height="44" rx="8" fill="#141414" stroke="rgba(255,255,255,0.09)" strokeWidth="0.5" />
-        <text x="213" y="83" textAnchor="middle" fontSize="9.5" fill="rgba(255,255,255,0.28)" fontFamily="system-ui" letterSpacing=".07em">VECTOR DB</text>
+        <text x="213" y="83" textAnchor="middle" fontSize="9.5" fill="rgba(255,255,255,0.55)" fontFamily="system-ui" letterSpacing=".07em">VECTOR DB</text>
         <text x="213" y="100" textAnchor="middle" fontSize="12" fill="rgba(255,255,255,0.82)" fontFamily="system-ui">Semantic Search</text>
-        <text x="213" y="122" textAnchor="middle" fontSize="8.5" fill="rgba(255,255,255,0.18)" fontFamily="monospace">pinecone</text>
+        <text x="213" y="122" textAnchor="middle" fontSize="8.5" fill="rgba(255,255,255,0.45)" fontFamily="monospace">pinecone</text>
 
         <rect x="306" y="53" width="105" height="70" rx="10" fill="#050D1C" stroke="#0052FF" strokeWidth="1" />
         <rect x="318" y="53.5" width="80" height="1" rx="0.5" fill="rgba(51,117,255,0.5)" />
@@ -185,7 +185,7 @@ export default function EnterpriseAIPipeline() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -5 }}
                 transition={{ duration: 0.25 }}
-                className="absolute inset-0 font-mono text-[11px] leading-[1.55] text-white/[0.42]"
+                className="absolute inset-0 font-mono text-[11px] leading-[1.55] text-white/65"
               >
                 {messages[messageIndex]}
               </motion.div>
@@ -196,21 +196,21 @@ export default function EnterpriseAIPipeline() {
 
       <div className="flex items-center gap-[22px] border-t border-white/[0.06] px-[18px] py-[10px]">
         <div>
-          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/20">WORKFLOWS</div>
+          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/55">WORKFLOWS</div>
           <motion.div key={workflows} initial={{ scale: 1.05 }} animate={{ scale: 1 }} className="font-mono text-[16px] text-white/[0.72]">
             {workflows.toLocaleString()}
           </motion.div>
         </div>
         <div>
-          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/20">TOKENS</div>
+          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/55">TOKENS</div>
           <div className="font-mono text-[16px] text-white/[0.72]">4.2M</div>
         </div>
         <div>
-          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/20">AVG LATENCY</div>
+          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/55">AVG LATENCY</div>
           <div className="font-mono text-[16px] text-white/[0.72]">342ms</div>
         </div>
         <div className="ml-auto text-right">
-          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/[0.18]">STACK</div>
+          <div className="mb-[3px] text-[9px] tracking-[0.09em] text-white/55">STACK</div>
           <div className="font-mono text-[10px] text-[#0052FF]/55">AI · VECTOR DB</div>
         </div>
       </div>

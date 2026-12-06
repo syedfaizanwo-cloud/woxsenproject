@@ -22,13 +22,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("agentlock-theme");
+    let active = true;
 
-    if (savedTheme === "light" || savedTheme === "dark") {
-      setThemeState(savedTheme);
-    }
+    void Promise.resolve().then(() => {
+      if (!active) return;
 
-    setMounted(true);
+      const savedTheme = localStorage.getItem("agentlock-theme");
+
+      if (savedTheme === "light" || savedTheme === "dark") {
+        setThemeState(savedTheme);
+      }
+
+      setMounted(true);
+    });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {

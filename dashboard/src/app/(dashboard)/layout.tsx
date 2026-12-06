@@ -8,7 +8,7 @@ export default function DashboardLayout({
 }>) {
   return (
     <AuthGuard>
-      <div className="dashboard-shell flex min-h-screen">
+      <div className="dashboard-shell flex min-h-screen" data-skin="editorial">
         <Sidebar />
         <main className="dashboard-content min-w-0 flex-1">
           {children}

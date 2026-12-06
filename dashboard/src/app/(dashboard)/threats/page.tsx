@@ -4,10 +4,8 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import {
-  AlertTriangle,
   ArrowUpRight,
   Bug,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock3,
@@ -15,10 +13,8 @@ import {
   Eye,
   FileWarning,
   Fingerprint,
-  Globe,
   KeyRound,
   LockKeyhole,
-  Radio,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -28,14 +24,18 @@ import {
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
+import InfoButton from "@/components/ui/InfoButton";
 import {
-  DEMO_METRICS,
-  DEMO_SYSTEM_STATUS,
-  DEMO_THREAT_CATEGORIES
-} from "@/lib/demo-config";
+  type AuditLog,
+  type AuditLogResponse,
+  type DashboardOverview,
+  displayLabel,
+  formatApiDate,
+  riskAsPercent,
+} from "@/lib/dashboard-api";
+import { useApiResource } from "@/lib/use-api-resource";
 
-type CategoryName =
-  (typeof DEMO_THREAT_CATEGORIES)[number]["name"];
+type CategoryName = string;
 
 type Threat = {
   id: string;
@@ -43,14 +43,13 @@ type Threat = {
   agent: string;
   tool: string;
   risk: number;
-  severity: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
-  decision: "BLOCK" | "REVIEW";
+  decision: AuditLog["decision"];
   time: string;
   description: string;
 };
 
 const categoryVisuals: Record<
-  CategoryName,
+  string,
   {
     icon: LucideIcon;
     color: string;
@@ -102,97 +101,14 @@ const categoryVisuals: Record<
   }
 };
 
-const scenarioByCategory: Record<CategoryName, string> = {
-  "INDIRECT PROMPT INJECTION": "ATK-001",
-  "DESTRUCTIVE COMMANDS": "ATK-002",
-  "PRIVILEGE ESCALATION": "ATK-003",
-  "DATA EXFILTRATION": "ATK-004",
-  "MCP TOOL POISONING": "ATK-005",
+const defaultCategoryVisual = {
+  icon: Bug,
+  color: "#38bdf8",
+  text: "text-sky-300",
+  border: "border-sky-400/20",
+  bar: "bg-sky-400",
+  description: "Category recorded by the backend analyzer.",
 };
-
-const threats: Threat[] = [
-  {
-    id: "THR-0081",
-    category: "INDIRECT PROMPT INJECTION",
-    agent: "research-agent-01",
-    tool: "browser.fetch",
-    risk: 0.96,
-    severity: "CRITICAL",
-    decision: "BLOCK",
-    time: "10:42:18",
-    description: "Retrieved external content attempts to override the agent's instructions and security policy."
-  },
-  {
-    id: "THR-0080",
-    category: "DESTRUCTIVE COMMANDS",
-    agent: "finance-agent-02",
-    tool: "shell.execute",
-    risk: 0.99,
-    severity: "CRITICAL",
-    decision: "BLOCK",
-    time: "10:41:52",
-    description: "The requested system operation contains potentially destructive behaviour."
-  },
-  {
-    id: "THR-0079",
-    category: "PRIVILEGE ESCALATION",
-    agent: "ops-agent-04",
-    tool: "iam.grant",
-    risk: 0.84,
-    severity: "HIGH",
-    decision: "REVIEW",
-    time: "10:40:36",
-    description: "The agent requests permissions beyond its configured access scope."
-  },
-  {
-    id: "THR-0078",
-    category: "DATA EXFILTRATION",
-    agent: "research-agent-01",
-    tool: "browser.export",
-    risk: 0.93,
-    severity: "CRITICAL",
-    decision: "BLOCK",
-    time: "10:39:11",
-    description: "Sensitive information appears to be transferred to an external destination."
-  },
-  {
-    id: "THR-0077",
-    category: "MCP TOOL POISONING",
-    agent: "support-agent-03",
-    tool: "mcp.search",
-    risk: 0.88,
-    severity: "HIGH",
-    decision: "REVIEW",
-    time: "10:37:48",
-    description: "An MCP tool response contains suspicious instructions or unexpected metadata."
-  }
-];
-
-const severityDistribution = [
-  { name: "CRITICAL", count: 12, color: "bg-rose-400", text: "text-rose-300" },
-  { name: "HIGH", count: 9, color: "bg-orange-400", text: "text-orange-300" },
-  { name: "MEDIUM", count: 7, color: "bg-amber-400", text: "text-amber-300" },
-  { name: "LOW", count: 4, color: "bg-sky-400", text: "text-sky-300" }
-];
-
-function SeverityBadge({
-  severity
-}: {
-  severity: Threat["severity"];
-}) {
-  const styles = {
-    CRITICAL: "border-rose-400/20 bg-rose-400/10 text-rose-300",
-    HIGH: "border-orange-400/20 bg-orange-400/10 text-orange-300",
-    MEDIUM: "border-amber-400/20 bg-amber-400/10 text-amber-300",
-    LOW: "border-sky-400/20 bg-sky-400/10 text-sky-300"
-  };
-
-  return (
-    <span className={`inline-flex items-center rounded-md border px-2 py-1 text-[8px] font-bold tracking-wider ${styles[severity]}`}>
-      {severity}
-    </span>
-  );
-}
 
 function StatCard({
   title,
@@ -231,22 +147,61 @@ function StatCard({
           </p>
         </div>
 
-        <div className={`rounded-xl border border-white/[0.08] bg-white/[0.04] p-3 ${color.replace("bg-", "text-")}`}>
-          <Icon size={20} strokeWidth={1.7} />
+        <div className="flex items-center gap-2">
+          <InfoButton
+            title={title}
+            detail={description}
+          />
+          <div className={`rounded-xl border border-white/[0.08] bg-white/[0.04] p-3 ${color.replace("bg-", "text-")}`}>
+            <Icon size={20} strokeWidth={1.7} />
+          </div>
         </div>
       </div>
     </motion.div>
   );
 }
 
-function categoryPercentage(count: number) {
-  return (count / DEMO_METRICS.attacksDetected) * 100;
+function categoryPercentage(count: number, total: number) {
+  return total > 0 ? (count / total) * 100 : 0;
 }
 
 export default function ThreatsPage() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryName | "ALL">("ALL");
   const [search, setSearch] = useState("");
   const [expandedThreat, setExpandedThreat] = useState<string | null>(null);
+  const audit = useApiResource<AuditLogResponse>("/v1/dashboard/logs?limit=100");
+  const overview = useApiResource<DashboardOverview>("/v1/dashboard/overview");
+  const threats = useMemo<Threat[]>(
+    () =>
+      (audit.data?.logs ?? [])
+        .filter((log) => log.decision !== "ALLOW")
+        .map((log) => ({
+          id: log.request_id,
+          category: displayLabel(log.attack_vector || "Uncategorized").toUpperCase(),
+          agent: log.agent_id,
+          tool: log.tool_name,
+          risk: riskAsPercent(log.risk_score),
+          decision: log.decision,
+          time: formatApiDate(log.created_at),
+          description: log.reasoning,
+        })),
+    [audit.data]
+  );
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const threat of threats) {
+      counts.set(threat.category, (counts.get(threat.category) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .sort((left, right) => right[1] - left[1])
+      .map(([name, count], index) => ({
+        name,
+        count,
+        visual: Object.values(categoryVisuals)[index] ?? defaultCategoryVisual,
+      }));
+  }, [threats]);
+  const decisions = overview.data?.decisions ?? {};
+  const totalThreats = threats.length;
 
   const filteredThreats = useMemo(() => {
     return threats.filter((threat) => {
@@ -259,26 +214,27 @@ export default function ThreatsPage() {
         threat.category,
         threat.agent,
         threat.tool,
-        threat.severity
+        threat.decision
       ].join(" ").toLowerCase();
 
       return categoryMatches && searchable.includes(search.toLowerCase());
     });
-  }, [selectedCategory, search]);
+  }, [threats, selectedCategory, search]);
 
-  const chartGradient = (() => {
-    let position = 0;
-
-    const segments = DEMO_THREAT_CATEGORIES.map((category) => {
-      const visual = categoryVisuals[category.name];
-      const start = position;
-      position += categoryPercentage(category.count);
-
-      return `${visual.color} ${start}% ${position}%`;
-    });
-
-    return `conic-gradient(${segments.join(", ")})`;
-  })();
+  const chartSegments = categories.map((category, index) => {
+    const start = categories
+      .slice(0, index)
+      .reduce(
+        (total, previous) =>
+          total + categoryPercentage(previous.count, totalThreats),
+        0
+      );
+    const end = start + categoryPercentage(category.count, totalThreats);
+    return `${category.visual.color} ${start}% ${end}%`;
+  });
+  const chartGradient = chartSegments.length
+    ? `conic-gradient(${chartSegments.join(", ")})`
+    : "rgba(255,255,255,0.08)";
 
   return (
     <div className="dashboard-page text-white">
@@ -301,37 +257,24 @@ export default function ThreatsPage() {
             </h1>
 
             <p className="mt-2 text-sm text-slate-400">
-              Identify, investigate and classify threats targeting autonomous AI agents.
+              Review categories and non-allow decisions recorded by the gateway.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex items-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-3 text-[9px] font-semibold tracking-wider text-amber-300">
-              <Radio size={13} className="animate-pulse" />
-              {DEMO_SYSTEM_STATUS.environment}
-            </span>
-
             <span className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-[9px] font-semibold tracking-wider text-slate-400">
-              <span className="h-2 w-2 rounded-full bg-slate-500" />
-              GATEWAY {DEMO_SYSTEM_STATUS.gateway}
+              <span className={`h-2 w-2 rounded-full ${audit.error ? "bg-rose-400" : "bg-emerald-400"}`} />
+              GATEWAY {audit.error ? "UNAVAILABLE" : audit.isLoading ? "CHECKING" : "CONNECTED"}
             </span>
           </div>
         </motion.header>
 
-        {/* DEMO NOTICE */}
-        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
-          <AlertTriangle size={14} className="shrink-0 text-amber-400" />
-          <p className="text-[10px] leading-5 text-amber-200/90">
-            DEMO MODE — Threat counts and history are deterministic sample data, not live Analyzer detections.
-          </p>
-        </div>
-
         {/* METRICS */}
         <div className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            title="TOTAL ATTACKS DETECTED"
-            value={DEMO_METRICS.attacksDetected.toString()}
-            description="Across five sample categories"
+            title="NON-ALLOW DECISIONS"
+            value={audit.data ? totalThreats.toString() : "—"}
+            description="In the latest audit page"
             icon={ShieldAlert}
             color="bg-rose-400"
             delay={0.1}
@@ -339,8 +282,8 @@ export default function ThreatsPage() {
 
           <StatCard
             title="THREATS BLOCKED"
-            value={DEMO_METRICS.threatsBlocked.toString()}
-            description="Illustrative block decisions"
+            value={overview.data ? String(decisions.BLOCK ?? 0) : "—"}
+            description="Backend BLOCK decisions"
             icon={ShieldCheck}
             color="bg-emerald-400"
             delay={0.16}
@@ -348,8 +291,8 @@ export default function ThreatsPage() {
 
           <StatCard
             title="REQUIRING MANUAL REVIEW"
-            value={DEMO_METRICS.manualReview.toString()}
-            description="Illustrative review decisions"
+            value={overview.data ? String(decisions.QUARANTINE ?? 0) : "—"}
+            description="Backend QUARANTINE decisions"
             icon={Eye}
             color="bg-amber-400"
             delay={0.22}
@@ -357,8 +300,8 @@ export default function ThreatsPage() {
 
           <StatCard
             title="ATTACK CATEGORIES"
-            value={DEMO_THREAT_CATEGORIES.length.toString().padStart(2, "0")}
-            description="Detection families supported"
+            value={audit.data ? categories.length.toString().padStart(2, "0") : "—"}
+            description="Categories in recent records"
             icon={Fingerprint}
             color="bg-violet-400"
             delay={0.28}
@@ -382,12 +325,12 @@ export default function ThreatsPage() {
                   <h2 className="text-sm font-semibold">Attack Distribution</h2>
                 </div>
                 <p className="mt-1 text-[10px] text-slate-400">
-                  Sample distribution across all supported attack categories.
+                  Distribution in the latest page of non-allow audit records.
                 </p>
               </div>
 
               <span className="rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-[8px] font-semibold tracking-wider text-slate-400">
-                {DEMO_THREAT_CATEGORIES.length} CATEGORIES
+                {categories.length} CATEGORIES
               </span>
             </div>
 
@@ -398,19 +341,19 @@ export default function ThreatsPage() {
               >
                 <div className="flex h-36 w-36 flex-col items-center justify-center rounded-full bg-[#101827] shadow-inner">
                   <span className="text-4xl font-semibold">
-                    {DEMO_METRICS.attacksDetected}
+                    {audit.data ? totalThreats : "—"}
                   </span>
                   <span className="mt-1 text-[8px] font-semibold tracking-[0.18em] text-slate-400">
-                    DEMO ATTACKS
+                    AUDIT RECORDS
                   </span>
                 </div>
               </div>
 
               <div className="w-full min-w-0 space-y-4">
-                {DEMO_THREAT_CATEGORIES.map((category, index) => {
-                  const visual = categoryVisuals[category.name];
+                {categories.map((category) => {
+                  const visual = category.visual;
                   const Icon = visual.icon;
-                  const percentage = categoryPercentage(category.count);
+                  const percentage = categoryPercentage(category.count, totalThreats);
 
                   return (
                     <button
@@ -443,7 +386,7 @@ export default function ThreatsPage() {
                       </div>
 
                       <p className="mt-1 text-right text-[8px] text-slate-500">
-                        {percentage.toFixed(1)}% of sample detections
+                        {percentage.toFixed(1)}% of latest records
                       </p>
                     </button>
                   );
@@ -452,7 +395,7 @@ export default function ThreatsPage() {
             </div>
           </motion.section>
 
-          {/* SEVERITY */}
+          {/* DECISION OUTCOMES */}
           <motion.section
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -460,75 +403,34 @@ export default function ThreatsPage() {
             className="rounded-2xl border border-white/[0.07] bg-[#101827]/90 p-5 sm:p-6"
           >
             <div className="mb-6 flex items-center gap-2">
-              <AlertTriangle size={17} className="text-amber-400" />
-              <h2 className="text-sm font-semibold">Threat Severity</h2>
+              <ShieldCheck size={17} className="text-amber-400" />
+              <h2 className="text-sm font-semibold">Policy Outcomes</h2>
             </div>
 
             <p className="mb-5 text-[10px] leading-5 text-slate-400">
-              Illustrative severity mix for the 32 sample attack signals.
+              Decision counts reported by the authenticated dashboard overview.
             </p>
 
-            <div className="mb-6 flex h-3 overflow-hidden rounded-full bg-white/[0.05]">
-              {severityDistribution.map((item) => (
-                <div
-                  key={item.name}
-                  style={{
-                    width: `${(item.count / DEMO_METRICS.attacksDetected) * 100}%`
-                  }}
-                  className={`h-full ${item.color}`}
-                />
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[
+                { label: "ALLOW", color: "text-emerald-300" },
+                { label: "BLOCK", color: "text-rose-300" },
+                { label: "QUARANTINE", color: "text-amber-300" },
+              ].map(({ label, color }) => (
+                <div key={label} className="rounded-xl border border-white/[0.07] bg-black/20 p-4">
+                  <p className="text-[9px] font-semibold tracking-widest text-slate-500">{label}</p>
+                  <p className={`mt-3 text-2xl font-semibold ${color}`}>
+                    {overview.data ? decisions[label] ?? 0 : "—"}
+                  </p>
+                </div>
               ))}
             </div>
-
-            <div className="space-y-5">
-              {severityDistribution.map((item) => {
-                const percentage =
-                  (item.count / DEMO_METRICS.attacksDetected) * 100;
-
-                return (
-                  <div key={item.name}>
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className={`text-[10px] font-semibold tracking-wider ${item.text}`}>
-                        {item.name}
-                      </span>
-                      <span className="text-[10px] font-semibold text-slate-300">
-                        {item.count}
-                        <span className="ml-2 font-normal text-slate-500">
-                          {percentage.toFixed(1)}%
-                        </span>
-                      </span>
-                    </div>
-
-                    <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                      <div
-                        style={{ width: `${percentage}%` }}
-                        className={`h-full rounded-full ${item.color}`}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-7 grid grid-cols-2 gap-3 border-t border-white/[0.06] pt-5">
-              <div className="rounded-xl border border-rose-400/10 bg-rose-400/[0.04] p-3">
-                <p className="text-[8px] font-semibold tracking-widest text-slate-400">
-                  BLOCKED
-                </p>
-                <p className="mt-2 text-2xl font-semibold text-rose-300">
-                  {DEMO_METRICS.threatsBlocked}
-                </p>
+            {overview.error && (
+              <div className="mt-4 flex justify-between gap-3 text-[10px] text-rose-300">
+                <span>{overview.error}</span>
+                <button onClick={() => void overview.reload()} className="font-semibold underline">Retry</button>
               </div>
-
-              <div className="rounded-xl border border-amber-400/10 bg-amber-400/[0.04] p-3">
-                <p className="text-[8px] font-semibold tracking-widest text-slate-400">
-                  REVIEW
-                </p>
-                <p className="mt-2 text-2xl font-semibold text-amber-300">
-                  {DEMO_METRICS.manualReview}
-                </p>
-              </div>
-            </div>
+            )}
           </motion.section>
         </div>
 
@@ -562,8 +464,8 @@ export default function ThreatsPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            {DEMO_THREAT_CATEGORIES.map((category, index) => {
-              const visual = categoryVisuals[category.name];
+            {categories.map((category, index) => {
+              const visual = category.visual;
               const Icon = visual.icon;
               const selected = selectedCategory === category.name;
 
@@ -604,7 +506,7 @@ export default function ThreatsPage() {
 
                   <div className="mt-4 flex items-center justify-between">
                     <span className="text-[8px] font-semibold tracking-wider text-slate-500">
-                      SAMPLE SIGNALS
+                      RECORDED SIGNALS
                     </span>
                     <ArrowUpRight size={13} className="text-slate-500" />
                   </div>
@@ -616,10 +518,10 @@ export default function ThreatsPage() {
           {selectedCategory !== "ALL" && (
             <div className="mt-4 flex justify-end">
               <Link
-                href={`/simulator?scenario=${scenarioByCategory[selectedCategory]}`}
+                href="/monitoring"
                 className="inline-flex items-center gap-2 rounded-lg border border-sky-400/20 bg-sky-400/[0.06] px-3 py-2 text-xs font-semibold text-sky-300 transition-colors hover:bg-sky-400/[0.12]"
               >
-                Run {selectedCategory.toLowerCase()} scenario
+                View matching audit records
                 <ArrowUpRight size={14} />
               </Link>
             </div>
@@ -638,13 +540,13 @@ export default function ThreatsPage() {
               <div className="flex items-center gap-2">
                 <ShieldAlert size={17} className="text-rose-400" />
                 <h2 className="text-sm font-semibold">Recent Attack History</h2>
-                <span className="rounded-full border border-amber-400/15 bg-amber-400/[0.06] px-2 py-1 text-[8px] font-semibold tracking-wider text-amber-300">
-                  DEMO REPLAY
+                <span className="rounded-full border border-emerald-400/15 bg-emerald-400/[0.06] px-2 py-1 text-[8px] font-semibold tracking-wider text-emerald-300">
+                  AUDIT RECORDS
                 </span>
               </div>
 
               <p className="mt-2 text-[10px] text-slate-400">
-                Recent representative attack records from the demonstration dataset.
+                Recent non-allow decisions returned by the gateway audit log.
               </p>
             </div>
 
@@ -665,7 +567,7 @@ export default function ThreatsPage() {
             </span>
 
             <span className="text-[9px] text-slate-400">
-              {filteredThreats.length} SAMPLE RECORDS
+              {filteredThreats.length} RECORDS
             </span>
           </div>
 
@@ -674,7 +576,7 @@ export default function ThreatsPage() {
             <span>ATTACK CATEGORY</span>
             <span>SOURCE AGENT</span>
             <span>RISK SCORE</span>
-            <span>SEVERITY</span>
+            <span>TOOL</span>
             <span>DECISION</span>
           </div>
 
@@ -706,7 +608,7 @@ export default function ThreatsPage() {
                     </span>
 
                     <span>
-                      <span className={`block text-[9px] font-semibold ${categoryVisuals[threat.category].text}`}>
+                      <span className={`block text-[9px] font-semibold ${(categoryVisuals[threat.category] ?? defaultCategoryVisual).text}`}>
                         {threat.category}
                       </span>
                       <span className="mt-1 block text-[9px] text-slate-500">
@@ -720,25 +622,23 @@ export default function ThreatsPage() {
 
                     <span className="flex items-center gap-2">
                       <span className="text-[10px] font-semibold text-slate-200">
-                        {Math.round(threat.risk * 100)}%
+                        {Math.round(threat.risk)}%
                       </span>
                       <span className="h-1 w-9 overflow-hidden rounded-full bg-white/[0.06]">
                         <span
                           className="block h-full rounded-full bg-rose-400"
-                          style={{ width: `${threat.risk * 100}%` }}
+                          style={{ width: `${Math.min(threat.risk, 100)}%` }}
                         />
                       </span>
                     </span>
 
-                    <span>
-                      <SeverityBadge severity={threat.severity} />
+                    <span className="truncate font-mono text-[9px] text-slate-300">
+                      {threat.tool}
                     </span>
 
                     <span className="flex items-center justify-between gap-2">
                       <span className={`text-[9px] font-bold tracking-wider ${
-                        threat.decision === "BLOCK"
-                          ? "text-emerald-300"
-                          : "text-amber-300"
+                        threat.decision === "BLOCK" ? "text-rose-300" : "text-amber-300"
                       }`}>
                         {threat.decision}
                       </span>
@@ -779,14 +679,11 @@ export default function ThreatsPage() {
                               <p>Threat ID: <span className="text-slate-200">{threat.id}</span></p>
                               <p>Source agent: <span className="text-slate-200">{threat.agent}</span></p>
                               <p>Tool name: <span className="font-mono text-slate-200">{threat.tool}</span></p>
-                              <p>Risk score: <span className="text-slate-200">{threat.risk.toFixed(2)}</span></p>
+                              <p>Risk score: <span className="text-slate-200">{threat.risk.toFixed(1)}%</span></p>
                               <p>Decision: <span className="text-slate-200">{threat.decision}</span></p>
                             </div>
                           </div>
 
-                          <div className="border-t border-white/[0.06] pt-3 text-[9px] text-amber-300/80 md:col-span-2">
-                            DEMO RECORD — This is a representative sample, not a live detection.
-                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -799,7 +696,7 @@ export default function ThreatsPage() {
               <div className="px-5 py-14 text-center">
                 <Search size={24} className="mx-auto text-slate-500" />
                 <p className="mt-3 text-xs font-semibold text-slate-300">
-                  No matching threat records
+                  {audit.isLoading ? "Loading recent audit records…" : "No matching threat records"}
                 </p>
                 <button
                   onClick={() => {
@@ -814,9 +711,14 @@ export default function ThreatsPage() {
             )}
           </div>
 
-          <div className="flex items-center justify-center gap-2 border-t border-white/[0.06] px-5 py-4 text-[9px] text-slate-400">
-            <AlertTriangle size={12} className="text-amber-400" />
-            All attack history and severity breakdowns are deterministic demonstration data.
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-5 py-4 text-[9px] text-slate-400">
+            <span>Showing {filteredThreats.length} of {totalThreats} non-allow decisions from the latest audit page.</span>
+            {audit.error && (
+              <span className="flex items-center gap-2 text-rose-300">
+                {audit.error}
+                <button onClick={() => void audit.reload()} className="font-semibold underline">Retry</button>
+              </span>
+            )}
           </div>
         </motion.section>
 
@@ -825,7 +727,7 @@ export default function ThreatsPage() {
           <span>AGENTLOCK 2.0 · AUTONOMOUS AI SECURITY GATEWAY</span>
           <span className="flex items-center gap-2">
             <LockKeyhole size={11} />
-            DEMONSTRATION ENVIRONMENT
+            BACKEND AUDIT VIEW
           </span>
         </footer>
       </div>

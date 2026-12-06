@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   ChevronRight,
   FileText,
+  ArrowUpRight,
 } from "lucide-react";
 
 const navigation = [
@@ -21,7 +22,7 @@ const navigation = [
   { name: "Threat Intelligence", href: "/threats", icon: ShieldAlert },
   { name: "Human Review", href: "/review", icon: ClipboardCheck },
   { name: "AI Agents", href: "/agents", icon: Bot },
-  { name: "Attack Simulator", href: "/simulator", icon: FlaskConical },
+  { name: "Battle Arena", href: "/simulator", icon: FlaskConical },
   { name: "Security Reports", href: "/reports", icon: FileText },
 ];
 
@@ -119,6 +120,13 @@ export default function Sidebar() {
       </div>
 
       <div className="border-t border-white/[0.07] pt-4">
+        <Link
+          href="/landing"
+          className="mb-4 flex items-center justify-between rounded-lg border border-white/[0.09] px-3 py-2.5 text-xs font-medium text-gray-400 transition hover:text-white"
+        >
+          <span>Landing page preview</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </Link>
         <p className="text-center text-[10px] font-medium text-gray-500">
           AgentLock 2.0 © 2026
         </p>
@@ -129,7 +137,5 @@ export default function Sidebar() {
     </aside>
   );
 }
-
-
 
 
