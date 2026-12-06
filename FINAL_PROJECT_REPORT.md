@@ -89,3 +89,25 @@ The source-only release was pushed as [feature/agentlock-final](https://github.c
 - Fixed a functional safeguard in the import evaluator. Missing or incompatible inputs can no longer overwrite previous split output. Compatible split versions are content-addressed and existing versions remain available.
 - Exported 38 API paths with documented browser and agent credential requirements. See [Frontend API Contract](FRONTEND_API_CONTRACT.md), [OpenAPI](openapi.json) and [Security Testing Handover](SECURITY_TESTING_HANDOVER.md).
 - The five named local exports are still absent. No records from those exports were evaluated or trained on. The inventory and evaluation pipeline remain available for locally supplied originals.
+
+## Final Adaption dataset integration
+
+All five originals were found as standalone files in C:/Users/Syed Faizan/Downloads, alongside AgentLock_Adaption_Datasets.zip. The five exact filenames are members of the ZIP. The project root and gateway/datasets/raw did not contain the exports before the import. Their copies now reside at gateway/datasets/raw with byte hashes matching the Downloads originals. The resolver anchors to the gateway module location and returned the same 5,000 valid records when run from the project root and gateway. The failure was file placement and unsupported enhanced_prompt/enhanced_completion fields.
+
+| Export | Records | Valid | Invalid | Exact duplicates |
+| --- | ---: | ---: | ---: | ---: |
+| agent_cybersecurity_prompts.jsonl | 1,000 | 1,000 | 0 | 0 |
+| agentlock_security_prompts.jsonl | 1,000 | 1,000 | 0 | 0 |
+| secure_agent_support_prompts.jsonl | 1,000 | 1,000 | 0 | 0 |
+| agentlock_zero_trust_eval.jsonl | 1,000 | 1,000 | 0 | 0 |
+| agent_security_prompts.jsonl | 1,000 | 1,000 | 0 | 0 |
+
+Validation also found zero normalized pair duplicates within each export and zero prompt groups shared across the five exports. These counts use exact normalized matches, not semantic similarity.
+
+The [Adaption evaluation artifact](FINAL_ADAPTION_EVALUATION.json) links the results to source SHA-256 hashes. The evaluator accepted four structured proposals from the zero-trust export. Each must already occur in the prompt and have an explicit, recognized decision and category in the completion that references the same request ID. Conflicting or incomplete references and completion-only proposals are excluded. No raw prompt or generated instruction is used as a gateway command. The split contains three development groups and one held-out group. Ignored, content-addressed local split files contain only normalized compatible cases.
+
+The single held-out reference expected ALLOW. The legacy baseline and deterministic Sentinel/Analyzer both returned BLOCK, so both matched 0 of 1 reference decisions. No held-out case passed the demo role-and-tool allowlist. Recall is undefined because the held-out reference has no positive threat cases. The result is generated-label agreement for one incompatible authorization case and supplies no general accuracy estimate. The remaining 4,996 structurally valid rows lack a compatible explicit reference under this scheme. No independent label review, Adaption inference, OPA evaluation, tool invocation or model training was performed in this offline evaluation.
+
+The administrator dataset endpoint attaches evaluated counts only when the local file hash matches the report. Authenticated Edge verified all five imports, 5,000 records and the selected dataset's 3/1 split without frontend changes. Five dataset tests and seven enterprise tests passed. The previous live AI and enforcement verification remains separate.
+
+To reproduce locally, place the exact filenames in gateway/datasets/raw and run python -m scripts.evaluate_adaption_exports --output ../FINAL_ADAPTION_EVALUATION.json --write-local-splits from gateway. Original exports and generated split contents are excluded from Git because redistribution rights were not established. Only aggregate metadata and metrics are released.

@@ -28,7 +28,7 @@ from services import enterprise_tools as tools
 from services.adaption_runtime import MODEL, Provider, ProviderFailure, configured, run_loop
 from services.arena_trace import capture
 from services import ai_advisory
-from services.dataset_inventory import inventory
+from services.dataset_inventory import inventory_with_evaluation
 from services.auth import agent_digest, require_browser_origin, require_roles
 from services.cache import redis_client
 from services.mock_tools import ProposalDenied
@@ -311,7 +311,7 @@ async def provider_status():
 
 @router.get("/datasets")
 def dataset_inventory():
-    return inventory()
+    return inventory_with_evaluation()
 
 
 @router.get("/state")

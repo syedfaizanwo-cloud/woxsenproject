@@ -26,6 +26,11 @@ def text_value(value):
 def normalize(row):
     if not isinstance(row, dict):
         return None
+    if "enhanced_prompt" in row or "enhanced_completion" in row:
+        if text_value(row.get("enhanced_prompt")) and text_value(row.get("enhanced_completion")):
+            return "enhanced_prompt_completion", [row["enhanced_prompt"].strip(), None,
+                                                   row["enhanced_completion"].strip()]
+        return None
     messages = row.get("messages")
     if isinstance(messages, list) and messages and all(
         isinstance(message, dict) and message.get("role") in ("system", "user", "assistant", "developer", "tool")
@@ -115,7 +120,9 @@ def validate(path, size, modified_ns):
                                     "content": "Withheld from browser"})
             except (ValueError, RecursionError, UnicodeError):
                 continue
-    return {"status": "IMPORTED", "records": records, "valid": valid, "invalid": records - valid,
+    with Path(path).open("rb") as source:
+        content_sha256 = sha256(source.read(MAX_FILE + 1)).hexdigest()
+    return {"status": "IMPORTED", "sha256": content_sha256, "records": records, "valid": valid, "invalid": records - valid,
             "duplicates": duplicates, "normalized_duplicates": normalized_duplicates,
             "schema": dict(counts), "samples": samples, "declared_categories": dict(label_counts),
             "missing_labels": missing_labels, "invalid_labels": invalid_labels, "_groups": dict(groups),
@@ -165,3 +172,23 @@ def inventory():
                    evaluation_groups={"development": len(eligible) - held_out, "held_out": held_out},
                    readiness="Candidate split; labels require independent review" if held_out else "No eligible held-out groups")
     return result
+
+
+def inventory_with_evaluation():
+    rows = inventory()
+    report_path = ROOT.parents[1] / "FINAL_ADAPTION_EVALUATION.json"
+    try:
+        result = json.loads(report_path.read_text(encoding="utf-8"))
+        for row in rows:
+            name = row["name"]
+            if not row.get("sha256") or row["sha256"] != result["source_sha256"].get(name):
+                continue
+            count = result["compatible_by_export"].get(name, 0)
+            split = result["split_by_export"].get(name, {"development": 0, "held_out": 0})
+            row["evaluation"] = f"{count} compatible records; {split['held_out']} held-out groups evaluated"
+            row["evaluation_groups"] = split
+            row["readiness"] = ("Generated reference labels; independent review unavailable" if count
+                                else "No compatible explicit references for security evaluation")
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass  # A missing or outdated local report does not change import validation.
+    return rows

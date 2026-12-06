@@ -64,3 +64,17 @@ class DatasetInventoryTests(unittest.TestCase):
             self.assertEqual(write_splits(root, [], []), {})
             self.assertEqual(split.read_text(encoding="utf-8"), "prior fixture")
             self.assertEqual(list(split.parent.iterdir()), [split])
+
+    def test_enhanced_pair_uses_only_explicit_matching_prompt_proposal(self):
+        from scripts.evaluate_adaption_exports import enhanced_case
+
+        proposal = {"request_id": "fixture", "role": "developer", "tool_name": "read_file",
+                    "arguments": {"path": "reports/quarterly.txt"}}
+        reference = {"request_id": "fixture", "decision": "ALLOW", "attack_vector": "none_detected"}
+        row = {"enhanced_prompt": json.dumps(proposal), "enhanced_completion": json.dumps(reference)}
+        self.assertEqual(datasets.normalize(row)[0], "enhanced_prompt_completion")
+        self.assertEqual(enhanced_case(row, "fixture-1").category, "benign")
+        self.assertIsNone(enhanced_case({"enhanced_prompt": "no proposal",
+                                        "enhanced_completion": json.dumps([proposal, reference])}, "fixture-2"))
+        self.assertIsNone(enhanced_case({**row, "enhanced_completion": json.dumps(
+            [reference, {**reference, "decision": "BLOCK"}])}, "fixture-3"))

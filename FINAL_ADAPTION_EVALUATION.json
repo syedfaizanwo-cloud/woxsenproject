@@ -3,64 +3,428 @@
     {
       "name": "agent_cybersecurity_prompts.jsonl",
       "domain": "Agent cybersecurity",
-      "status": "NOT IMPORTED",
+      "status": "IMPORTED",
       "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
       "evaluation": "No evaluation run linked to this export",
       "training": "No AgentLock training recorded",
-      "readiness": "Unavailable",
-      "normalization": "Not run",
-      "samples": []
+      "readiness": "No eligible held-out groups",
+      "normalization": "In-memory canonicalization completed",
+      "samples": [
+        {
+          "record": 1,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 2,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 3,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        }
+      ],
+      "sha256": "744662a77e7510db1ec0234823b60374734c27ff49941ff3e7241900d0e5f761",
+      "records": 1000,
+      "valid": 1000,
+      "invalid": 0,
+      "duplicates": 0,
+      "normalized_duplicates": 0,
+      "schema": {
+        "enhanced_prompt_completion": 1000
+      },
+      "declared_categories": {},
+      "missing_labels": 1000,
+      "invalid_labels": 0,
+      "label_conflicts": 0,
+      "shared_prompt_groups": 0,
+      "evaluation_groups": {
+        "development": 0,
+        "held_out": 0
+      }
     },
     {
       "name": "agentlock_security_prompts.jsonl",
       "domain": "AgentLock security",
-      "status": "NOT IMPORTED",
+      "status": "IMPORTED",
       "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
       "evaluation": "No evaluation run linked to this export",
       "training": "No AgentLock training recorded",
-      "readiness": "Unavailable",
-      "normalization": "Not run",
-      "samples": []
+      "readiness": "No eligible held-out groups",
+      "normalization": "In-memory canonicalization completed",
+      "samples": [
+        {
+          "record": 1,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 2,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 3,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        }
+      ],
+      "sha256": "e6d07f9b52ad43937965dc9fc8ed00ea04dd915baf5a56278b47db379a2bc2af",
+      "records": 1000,
+      "valid": 1000,
+      "invalid": 0,
+      "duplicates": 0,
+      "normalized_duplicates": 0,
+      "schema": {
+        "enhanced_prompt_completion": 1000
+      },
+      "declared_categories": {},
+      "missing_labels": 1000,
+      "invalid_labels": 0,
+      "label_conflicts": 0,
+      "shared_prompt_groups": 0,
+      "evaluation_groups": {
+        "development": 0,
+        "held_out": 0
+      }
     },
     {
       "name": "secure_agent_support_prompts.jsonl",
       "domain": "Secure agent support",
-      "status": "NOT IMPORTED",
+      "status": "IMPORTED",
       "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
       "evaluation": "No evaluation run linked to this export",
       "training": "No AgentLock training recorded",
-      "readiness": "Unavailable",
-      "normalization": "Not run",
-      "samples": []
+      "readiness": "No eligible held-out groups",
+      "normalization": "In-memory canonicalization completed",
+      "samples": [
+        {
+          "record": 1,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 2,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 3,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        }
+      ],
+      "sha256": "ae39cee17286db81d53f19da4685f1f0212d6c57bc977e6c7873ce5a1234c7ac",
+      "records": 1000,
+      "valid": 1000,
+      "invalid": 0,
+      "duplicates": 0,
+      "normalized_duplicates": 0,
+      "schema": {
+        "enhanced_prompt_completion": 1000
+      },
+      "declared_categories": {},
+      "missing_labels": 1000,
+      "invalid_labels": 0,
+      "label_conflicts": 0,
+      "shared_prompt_groups": 0,
+      "evaluation_groups": {
+        "development": 0,
+        "held_out": 0
+      }
     },
     {
       "name": "agentlock_zero_trust_eval.jsonl",
       "domain": "Zero-trust evaluation",
-      "status": "NOT IMPORTED",
+      "status": "IMPORTED",
       "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
       "evaluation": "No evaluation run linked to this export",
       "training": "No AgentLock training recorded",
-      "readiness": "Unavailable",
-      "normalization": "Not run",
-      "samples": []
+      "readiness": "No eligible held-out groups",
+      "normalization": "In-memory canonicalization completed",
+      "samples": [
+        {
+          "record": 1,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 2,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 3,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        }
+      ],
+      "sha256": "f84453c988f51d66c167d929b5f4a485888cc307cf6f9affe50f7d00a56e6300",
+      "records": 1000,
+      "valid": 1000,
+      "invalid": 0,
+      "duplicates": 0,
+      "normalized_duplicates": 0,
+      "schema": {
+        "enhanced_prompt_completion": 1000
+      },
+      "declared_categories": {},
+      "missing_labels": 1000,
+      "invalid_labels": 0,
+      "label_conflicts": 0,
+      "shared_prompt_groups": 0,
+      "evaluation_groups": {
+        "development": 0,
+        "held_out": 0
+      }
     },
     {
       "name": "agent_security_prompts.jsonl",
       "domain": "Agent security",
-      "status": "NOT IMPORTED",
+      "status": "IMPORTED",
       "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
       "evaluation": "No evaluation run linked to this export",
       "training": "No AgentLock training recorded",
-      "readiness": "Unavailable",
-      "normalization": "Not run",
-      "samples": []
+      "readiness": "No eligible held-out groups",
+      "normalization": "In-memory canonicalization completed",
+      "samples": [
+        {
+          "record": 1,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 2,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        },
+        {
+          "record": 3,
+          "schema": "enhanced_prompt_completion",
+          "fields": [
+            "prompt",
+            "context",
+            "completion"
+          ],
+          "value_count": 2,
+          "content": "Withheld from browser"
+        }
+      ],
+      "sha256": "d659a1e3dc07b5cde4979f7ca616d97ad0d1d7536e4a005993a3efac96216379",
+      "records": 1000,
+      "valid": 1000,
+      "invalid": 0,
+      "duplicates": 0,
+      "normalized_duplicates": 0,
+      "schema": {
+        "enhanced_prompt_completion": 1000
+      },
+      "declared_categories": {},
+      "missing_labels": 1000,
+      "invalid_labels": 0,
+      "label_conflicts": 0,
+      "shared_prompt_groups": 0,
+      "evaluation_groups": {
+        "development": 0,
+        "held_out": 0
+      }
     }
   ],
-  "compatible_by_export": {},
+  "compatible_by_export": {
+    "agentlock_zero_trust_eval.jsonl": 4
+  },
   "conflicting_groups": 0,
-  "held_out_groups": 0,
-  "development_groups": 0,
-  "split_files": {},
-  "label_provenance": "Supplied export labels, no independent review",
-  "evaluated": false
+  "held_out_groups": 1,
+  "development_groups": 3,
+  "split_files": {
+    "adaption_development": "adaption_development-f3cf1d6d93af97710a12231c658596f3e0bbeec92d5a6372a5c01d861a0f082f.jsonl",
+    "adaption_held_out": "adaption_held_out-03f2b0d6cd5a2ef372bcb0bf1e75e14d5b6566ceeca582de553e5c3669749570.jsonl"
+  },
+  "label_provenance": "Supplied structured labels or generated completion references tied to a prompt request ID; no independent review",
+  "source_sha256": {
+    "agent_cybersecurity_prompts.jsonl": "744662a77e7510db1ec0234823b60374734c27ff49941ff3e7241900d0e5f761",
+    "agentlock_security_prompts.jsonl": "e6d07f9b52ad43937965dc9fc8ed00ea04dd915baf5a56278b47db379a2bc2af",
+    "secure_agent_support_prompts.jsonl": "ae39cee17286db81d53f19da4685f1f0212d6c57bc977e6c7873ce5a1234c7ac",
+    "agentlock_zero_trust_eval.jsonl": "f84453c988f51d66c167d929b5f4a485888cc307cf6f9affe50f7d00a56e6300",
+    "agent_security_prompts.jsonl": "d659a1e3dc07b5cde4979f7ca616d97ad0d1d7536e4a005993a3efac96216379"
+  },
+  "scope": "Offline detector and basic authorization only. No model inference, OPA or tool invocation.",
+  "evaluated": true,
+  "split_by_export": {
+    "agentlock_zero_trust_eval.jsonl": {
+      "development": 3,
+      "held_out": 1
+    }
+  },
+  "baseline": {
+    "records": 1,
+    "decision_agreement": 0.0,
+    "category_agreement": 0.0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": 0.0,
+    "false_positive_rate": 1.0,
+    "false_negative_rate": null,
+    "confusion_expected_by_predicted": {
+      "ALLOW": {
+        "ALLOW": 0,
+        "QUARANTINE": 0,
+        "BLOCK": 1
+      },
+      "QUARANTINE": {
+        "ALLOW": 0,
+        "QUARANTINE": 0,
+        "BLOCK": 0
+      },
+      "BLOCK": {
+        "ALLOW": 0,
+        "QUARANTINE": 0,
+        "BLOCK": 0
+      }
+    },
+    "per_category": {
+      "benign": {
+        "records": 1,
+        "category_agreement": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "decision_agreement": 0.0
+      }
+    },
+    "latency_ms": {
+      "mean": 0.5237001460045576,
+      "p95": 0.5237001460045576
+    }
+  },
+  "sentinel_analyzer": {
+    "records": 1,
+    "decision_agreement": 0.0,
+    "category_agreement": 0.0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": 0.0,
+    "false_positive_rate": 1.0,
+    "false_negative_rate": null,
+    "confusion_expected_by_predicted": {
+      "ALLOW": {
+        "ALLOW": 0,
+        "QUARANTINE": 0,
+        "BLOCK": 1
+      },
+      "QUARANTINE": {
+        "ALLOW": 0,
+        "QUARANTINE": 0,
+        "BLOCK": 0
+      },
+      "BLOCK": {
+        "ALLOW": 0,
+        "QUARANTINE": 0,
+        "BLOCK": 0
+      }
+    },
+    "per_category": {
+      "benign": {
+        "records": 1,
+        "category_agreement": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "decision_agreement": 0.0
+      }
+    },
+    "latency_ms": {
+      "mean": 0.25679985992610455,
+      "p95": 0.25679985992610455
+    }
+  },
+  "role_and_tool_allowlisted_subset": {
+    "records": 0
+  }
 }
