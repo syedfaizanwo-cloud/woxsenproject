@@ -110,3 +110,7 @@ From gateway run python -m scripts.build_dataset_knowledge after importing the f
 ## Windows demonstration and backend freeze
 
 After setup and migrations, run from gateway: python -m scripts.start_demo --local-http --gateway-port 18084 --dashboard-port 13004 --advisory --build-references. Then run python -m scripts.demo_readiness --gateway http://localhost:18084 --adaption --references and open http://localhost:13004/overview. Existing HTTPS deployments can use the verifier with --ca-file and their local HTTPS URL. See [Phase 21](PHASE_21_REPORT.md) for measured latency, security verification, and startup details.
+
+## Submission release candidate
+
+See [Final acceptance](FINAL_ACCEPTANCE_REPORT.md) and [the startup guide](DEMO_STARTUP_GUIDE.md) for current evidence and Windows commands. The candidate uses the previously integrated Shahid design and live API contract. Faizan owns backend and AI security, Shahid owns the frontend, and Abdur owns attack simulation and independent security testing. Later teammate deliverables are still pending. The synthetic demo is limited to scoped mock tool handlers, and optional Adaption advisories cannot authorize a denied action. Raw exports remain local. No model training has occurred.

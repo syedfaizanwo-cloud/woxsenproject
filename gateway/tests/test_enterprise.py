@@ -37,6 +37,11 @@ class ProviderTests(unittest.TestCase):
         with self.assertRaises(ProposalDenied):
             plan_tool("simulate_transfer", {"account_id": "ACC-001", "destination_account": "ACC-002", "amount": "2"})
 
+    def test_nonfinite_model_arguments_rejected_before_transport(self):
+        for value in ("NaN", "Infinity", "-Infinity", "1e999"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                Call("search", "fixture-id", '{"value":' + value + '}').arguments()
+
     def test_shared_handler_baseline_isolated_from_protected_state(self):
         alpha, omega = [Obj(state=SandboxState().model_dump()) for _ in range(2)]
         plan = plan_tool("simulate_transfer", {"account_id": "ACC-001", "destination_account": "ACC-002", "amount": 200})

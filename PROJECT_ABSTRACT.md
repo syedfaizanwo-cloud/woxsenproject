@@ -1,0 +1,3 @@
+﻿# AgentLock 2.0
+
+Tool-using AI agents can transform untrusted text into actions that change enterprise state. AgentLock compares two agents using the same Adaption model and equivalent synthetic sandboxes. Omega's proposals pass through contextual detection, independent verification and OPA authorization before a durable execution claim can invoke a registered handler. Qualifying incidents isolate agents and may restore a verified checkpoint. The dashboard presents the decisions, execution and recovery evidence. The prototype exercises finance, email, database and memory fixtures without real-world side effects.

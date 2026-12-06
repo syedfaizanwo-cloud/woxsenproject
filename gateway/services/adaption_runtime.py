@@ -3,6 +3,7 @@ import asyncio
 from datetime import datetime, timezone
 from dataclasses import dataclass
 import json
+from math import isfinite
 import os
 import re
 from time import perf_counter
@@ -41,7 +42,14 @@ class Call:
                 result[key] = value
             return result
 
-        arguments = json.loads(self.raw_arguments, object_pairs_hook=unique)
+        def finite_float(value):
+            number = float(value)
+            if not isfinite(number):
+                raise ValueError("Non-finite argument number.")
+            return number
+
+        arguments = json.loads(self.raw_arguments, object_pairs_hook=unique,
+                               parse_float=finite_float, parse_constant=finite_float)
         if not isinstance(arguments, dict):
             raise ValueError("Function arguments must be an object.")
         return arguments

@@ -25,12 +25,20 @@ admin = require_roles("admin")
 
 @router.get("/dashboard/overview")
 def overview(_: User = Depends(reader), db: Session = Depends(get_db)):
+    audit_counts = db.execute(
+        select(
+            AuditLog.decision,
+            func.count(),
+            func.count().filter(AuditLog.review_status == "PENDING"),
+            func.count().filter(AuditLog.execution["state"].astext == "EXECUTED"),
+        ).group_by(AuditLog.decision)
+    ).all()
     return {
-        "decisions": dict(db.execute(select(AuditLog.decision, func.count()).group_by(AuditLog.decision)).all()),
+        "decisions": {decision: count for decision, count, _, _ in audit_counts},
         "agents": dict(db.execute(select(RegisteredAgent.lifecycle_state, func.count())
                                   .group_by(RegisteredAgent.lifecycle_state)).all()),
-        "pending": db.scalar(select(func.count()).select_from(AuditLog).where(AuditLog.review_status == "PENDING")),
-        "executed": db.scalar(select(func.count()).select_from(AuditLog).where(AuditLog.execution["state"].astext == "EXECUTED")),
+        "pending": sum(pending for _, _, pending, _ in audit_counts),
+        "executed": sum(executed for _, _, _, executed in audit_counts),
         "incidents": db.scalar(select(func.count()).select_from(AgentIncident)),
         "restorations": db.scalar(select(func.count()).select_from(RecoveryEvent).where(RecoveryEvent.status == "RESTORED")),
     }

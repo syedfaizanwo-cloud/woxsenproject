@@ -1,4 +1,4 @@
-﻿"""Start an isolated Windows localhost HTTP demo without editing environment files."""
+"""Start an isolated Windows localhost HTTP demo without editing environment files."""
 import argparse
 import json
 import os
@@ -36,6 +36,7 @@ def main():
     parser.add_argument("--dashboard-port", type=port, default=3000)
     parser.add_argument("--advisory", action="store_true")
     parser.add_argument("--build-references", action="store_true")
+    parser.add_argument("--reuse-infrastructure", action="store_true", help="Use the existing local services without running Compose.")
     parser.add_argument("--open-browser", action="store_true")
     args = parser.parse_args()
     api = f"http://localhost:{args.gateway_port}"
@@ -50,7 +51,8 @@ def main():
             raise RuntimeError("Install Node.js and run npm ci in dashboard first.")
         require_open_port(args.gateway_port)
         require_open_port(args.dashboard_port)
-        subprocess.run(["docker", "compose", "up", "-d", "--wait"], cwd=GATEWAY, check=True)
+        if not args.reuse_infrastructure:
+            subprocess.run(["docker", "compose", "up", "-d", "--wait"], cwd=GATEWAY, check=True)
         if args.build_references:
             subprocess.run([sys.executable, "-B", "-m", "scripts.build_dataset_knowledge"], cwd=GATEWAY, check=True)
         env = {
