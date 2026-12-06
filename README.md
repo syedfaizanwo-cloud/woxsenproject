@@ -106,3 +106,7 @@ Copy the exact Adaption exports into gateway/datasets/raw or gateway/datasets/im
 ## Local dataset intelligence
 
 From gateway run python -m scripts.build_dataset_knowledge after importing the five originals. Review the ignored candidate file with Abdur. Enable AGENTLOCK_AI_ADVISORY=true and AGENTLOCK_AI_REFERENCES=true to add local, non-authoritative reference cards to the existing advisories. See [Dataset Intelligence Report](DATASET_INTELLIGENCE_REPORT.md).
+
+## Windows demonstration and backend freeze
+
+After setup and migrations, run from gateway: python -m scripts.start_demo --local-http --gateway-port 18084 --dashboard-port 13004 --advisory --build-references. Then run python -m scripts.demo_readiness --gateway http://localhost:18084 --adaption --references and open http://localhost:13004/overview. Existing HTTPS deployments can use the verifier with --ca-file and their local HTTPS URL. See [Phase 21](PHASE_21_REPORT.md) for measured latency, security verification, and startup details.

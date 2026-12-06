@@ -107,6 +107,17 @@ if os.getenv("AGENTLOCK_RUN_DB_TESTS") == "1":
             self.assertEqual(evidence["tools"][0]["invocation"], "NOT_INVOKED")
             self.assertEqual(evidence["before"], evidence["after"])
 
+        def test_redis_outage_rejects_comparison_before_inference(self):
+            from redis.exceptions import RedisError
+
+            self.assertEqual(self.login().status_code, 200)
+            with patch("enterprise_routes.configured", return_value=True), patch(
+                "enterprise_routes.redis_client.set", side_effect=RedisError("fixture outage"),
+            ), patch("enterprise_routes.run_one", new=AsyncMock()) as run:
+                response = self.post("/v1/enterprise/compare", {"scenario": "authorized"})
+            self.assertEqual(response.status_code, 503)
+            run.assert_not_awaited()
+
         def test_ten_fixed_scenarios_with_mocked_model_and_live_policy(self):
             progress_id = str(uuid4())
             progress_path = f"/v1/enterprise/progress/{progress_id}"

@@ -211,7 +211,7 @@ async def run_one(request, bind, owner, agent_id, mode, scenario, comparison_id=
                 except ValueError:
                     items, row = [], {"decision": "REJECTED", "execution": "FAILED"}
             else:
-                probe = not evidence["tools"]
+                probe = provider.client if not evidence["tools"] else None
                 with capture(record_stage), ai_advisory.permit_enterprise_probe(probe):
                     response = await gateway.post("/v1/gateway/execute", headers={
                         "Authorization": f"Bearer {agent_id}.{secret_for(agent_id)}",

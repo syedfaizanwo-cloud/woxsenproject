@@ -111,3 +111,7 @@ The single held-out reference expected ALLOW. The legacy baseline and determinis
 The administrator dataset endpoint attaches evaluated counts only when the local file hash matches the report. Authenticated Edge verified all five imports, 5,000 records and the selected dataset's 3/1 split without frontend changes. Five dataset tests and seven enterprise tests passed. The previous live AI and enforcement verification remains separate.
 
 To reproduce locally, place the exact filenames in gateway/datasets/raw and run python -m scripts.evaluate_adaption_exports --output ../FINAL_ADAPTION_EVALUATION.json --write-local-splits from gateway. Original exports and generated split contents are excluded from Git because redistribution rights were not established. Only aggregate metadata and metrics are released.
+
+## Phase 21 stabilization and freeze
+
+See [Phase 21 report](PHASE_21_REPORT.md) for Windows startup, dataset and provider readiness, measured advisory latency, live demonstration checks and failure verification. The existing frontend and API contracts were preserved. Backend feature development is frozen after this release.

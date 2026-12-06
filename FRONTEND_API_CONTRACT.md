@@ -31,3 +31,7 @@ For Shahid. The schema is in [openapi.json](openapi.json). Regenerate it from ga
 - Use server stage timestamps and correlation IDs. A restoration is successful when recorded as RESTORED. Resumption requires a new request by the same restored agent and recorded execution.
 - Keep both model advisers outside UI decision logic. Their results can disagree with deterministic classification or be unavailable. Show them as separate evidence.
 - Preserve the current responsive design and scope all development and testing to fictional sandbox resources.
+
+## Phase 21 contract freeze
+
+The regenerated OpenAPI schema is byte-identical to the published artifact. Advisory transport reuse and the Windows launcher preserve existing API schemas. Keep the existing authenticated helpers, active progress polling and terminal-status handling. Future backend work is limited to verified defects or security maintenance.

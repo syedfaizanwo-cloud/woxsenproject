@@ -359,6 +359,9 @@ async def execute_request(
     )
     advisory = []
     if enterprise is not None and lifecycle_state == "ACTIVE" and ai_advisory.requested():
+        # No writes have occurred. Return the connection while waiting for
+        # optional network evidence. The durable claim still revalidates.
+        db.rollback()
         advisory = await ai_advisory.assess({
             "tool": request.tool_name if request.tool_name in enterprise_tools.TOOL_NAMES else "[unlisted]",
             "verification": analysis.verification_status,
