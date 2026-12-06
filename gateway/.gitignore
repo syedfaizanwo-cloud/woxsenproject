@@ -60,3 +60,11 @@ datasets/raw/mcp_tool_security_instruct.jsonl
 *.key
 *.pfx
 *.pgdump
+
+# Supplied exports are local-only until dataset redistribution is approved.
+datasets/raw/agent_cybersecurity_prompts.jsonl
+datasets/raw/agentlock_security_prompts.jsonl
+datasets/raw/secure_agent_support_prompts.jsonl
+datasets/raw/agentlock_zero_trust_eval.jsonl
+datasets/raw/agent_security_prompts.jsonl
+datasets/imported/

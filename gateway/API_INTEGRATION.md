@@ -267,4 +267,4 @@ The live OPA policy remains authoritative for the gateway's actual decision.
 
 GET /v1/enterprise/datasets is administrator-only. Imported exports can return declared_categories, missing_labels, invalid_labels, label_conflicts, shared_prompt_groups and evaluation_groups. Splits count normalized prompt groups per export. Identical groups use the same assignment across exports. Missing files omit those fields.
 
-When AGENTLOCK_AI_ADVISORY=true, completed Omega enterprise traces can include advisory entries for separate Sentinel and Analyzer contexts. The status is recorded or unavailable. Valid entries include category, assessment, confidence and latency_ms. This field is post-decision evidence and is never accepted as an authorization input.
+When AGENTLOCK_AI_ADVISORY=true, completed Omega enterprise traces can include advisory entries for separate Sentinel and Analyzer contexts. The status is recorded or unavailable. Valid entries include category, assessment, confidence and latency_ms. The enterprise gateway asks for advisory evidence before OPA and after deterministic verification, once per Omega run. It is never accepted as an authorization input.

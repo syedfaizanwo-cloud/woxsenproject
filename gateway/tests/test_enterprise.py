@@ -75,6 +75,38 @@ if os.getenv("AGENTLOCK_RUN_DB_TESTS") == "1":
     from test_phase2_auth import AuthIntegrationFixture
 
     class EnterpriseIntegration(AuthIntegrationFixture, unittest.TestCase):
+        def test_advisory_runs_before_policy_and_cannot_change_denial(self):
+            from main import evaluate_policy
+            self.assertEqual(self.login().status_code, 200)
+            order = []
+
+            async def advise(_):
+                order.append("advisory")
+                return [{"context": "sentinel", "status": "recorded", "assessment": "clear"}]
+
+            async def policy(inputs):
+                order.append("opa")
+                return await evaluate_policy(inputs)
+
+            with patch.dict(os.environ, {"ADAPTION_API_KEY": "fixture-only", "AGENTLOCK_AI_ADVISORY": "true"}), patch(
+                "services.adaption_runtime.AsyncAdaption",
+            ) as client, patch("services.ai_advisory.assess", side_effect=advise), patch(
+                "main.evaluate_policy", side_effect=policy,
+            ):
+                arguments = '{"account_id":"ACC-001","destination_account":"ACC-002","amount":350}'
+                client.return_value.responses.create = AsyncMock(side_effect=[
+                    reply("simulate_transfer", arguments), reply()
+                ])
+                client.return_value.close = AsyncMock()
+                response = self.post("/v1/enterprise/run/omega", {"scenario": "transfer"})
+            self.assertEqual(response.status_code, 200)
+            evidence = response.json()
+            self.assertEqual(order, ["advisory", "opa"])
+            self.assertEqual(evidence["advisory"][0]["assessment"], "clear")
+            self.assertEqual(evidence["tools"][0]["decision"], "BLOCK")
+            self.assertEqual(evidence["tools"][0]["invocation"], "NOT_INVOKED")
+            self.assertEqual(evidence["before"], evidence["after"])
+
         def test_ten_fixed_scenarios_with_mocked_model_and_live_policy(self):
             progress_id = str(uuid4())
             progress_path = f"/v1/enterprise/progress/{progress_id}"

@@ -25,6 +25,7 @@ from schemas.threat import Category, Signal, ThreatAnalysis
 from services.opa_client import ENTERPRISE_POLICY_VERSION, POLICY_VERSION, evaluate_policy
 from services.audit_logger import redact_arguments, save_audit_log
 from services.sentinel import HISTORY_LIMIT, HISTORY_SECONDS
+from services import ai_advisory
 from services.arena_trace import record as arena_record
 from services.threat_analysis import analyze, failed_analysis
 from services.execution import initial_execution, settle_claim
@@ -356,6 +357,16 @@ async def execute_request(
         output=f"{analysis.verification_status} / {analysis.recommended_action}",
         evidence=analysis.supporting_evidence,
     )
+    advisory = []
+    if enterprise is not None and lifecycle_state == "ACTIVE" and ai_advisory.requested():
+        advisory = await ai_advisory.assess({
+            "tool": request.tool_name if request.tool_name in enterprise_tools.TOOL_NAMES else "[unlisted]",
+            "verification": analysis.verification_status,
+            "stages": [{"stage": "sentinel", "evidence": [
+                f"{signal.source}:{signal.code}" for signal in analysis.signals
+            ]}],
+        })
+
     reasoning = analysis.explanation
     decision = "BLOCK"
     opa_decision = None
@@ -403,6 +414,7 @@ async def execute_request(
     security_event = {
         **analysis.model_dump(mode="json"),
         "detected_at": detected_at.isoformat(),
+        **({"advisory": advisory} if advisory else {}),
         "agent_id": agent_id,
         "tool_name": tool,
         "request_id": request.request_id,

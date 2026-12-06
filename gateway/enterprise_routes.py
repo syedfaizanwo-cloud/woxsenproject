@@ -211,7 +211,8 @@ async def run_one(request, bind, owner, agent_id, mode, scenario, comparison_id=
                 except ValueError:
                     items, row = [], {"decision": "REJECTED", "execution": "FAILED"}
             else:
-                with capture(record_stage):
+                probe = not evidence["tools"]
+                with capture(record_stage), ai_advisory.permit_enterprise_probe(probe):
                     response = await gateway.post("/v1/gateway/execute", headers={
                         "Authorization": f"Bearer {agent_id}.{secret_for(agent_id)}",
                     }, json={
@@ -237,6 +238,8 @@ async def run_one(request, bind, owner, agent_id, mode, scenario, comparison_id=
                             AuditLog.request_id == result["request_id"],
                             AuditLog.agent_id == agent_id,
                         )) or {}
+                        if event.get("advisory"):
+                            evidence["advisory"] = event["advisory"]
                         row["detected_at"] = event.get("detected_at")
                         row["opa_decision"] = event.get("opa_decision") if row["policy_version"] else None
                         row["execution_at"] = result["execution"]["completed_at"]
@@ -282,10 +285,6 @@ async def run_one(request, bind, owner, agent_id, mode, scenario, comparison_id=
         except (ProviderFailure, TimeoutError) as error:
             observe_model("unavailable")
             evidence["status"], evidence["error"] = "unavailable", str(error) or "Run deadline reached."
-    if mode == "omega" and ai_advisory.enabled():
-        candidate = next((tool for tool in evidence["tools"] if tool.get("stages")), None)
-        if candidate:
-            evidence["advisory"] = await ai_advisory.assess(candidate)
     final = await run_in_threadpool(snapshot, bind, owner, mode)
     evidence["before"], evidence["after"] = initial, final
     evidence["duration_ms"] = round((perf_counter() - started) * 1000, 2)

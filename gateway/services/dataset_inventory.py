@@ -122,6 +122,16 @@ def validate(path, size, modified_ns):
             "normalization": "In-memory canonicalization completed" if valid else "No supported records normalized"}
 
 
+def export_path(name):
+    if name not in EXPORTS:
+        return None
+    for directory in (ROOT / "imported", ROOT / "raw", ROOT, ROOT.parents[1]):
+        path = directory / name
+        if path.is_file() and not path.is_symlink():
+            return path
+    return None
+
+
 def inventory():
     result = []
     for name, domain in EXPORTS.items():
@@ -130,21 +140,13 @@ def inventory():
                "evaluation": "No evaluation run linked to this export",
                "training": "No AgentLock training recorded",
                "readiness": "Unavailable", "normalization": "Not run", "samples": []}
-        for directory in (ROOT / "imported", ROOT / "raw", ROOT, ROOT.parents[1]):
-            path = directory / name
-            try:
-                if not path.is_file() or path.is_symlink():
-                    continue
+        try:
+            path = export_path(name)
+            if path is not None:
                 stat = path.stat()
                 row.update(validate(str(path), stat.st_size, stat.st_mtime_ns))
-                row["readiness"] = (
-                    "Needs label review and an evaluation split" if row.get("valid") and not row.get("invalid")
-                    else "Needs schema validation or repair"
-                )
-                break
-            except OSError:
-                row["status"] = "UNREADABLE"
-                break
+        except OSError:
+            row["status"] = "UNREADABLE"
         result.append(row)
     label_groups = defaultdict(set)
     appearances = Counter()

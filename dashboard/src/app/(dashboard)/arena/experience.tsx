@@ -152,7 +152,7 @@ function AgentPanel({ mode, run, state, status, liveEvents, task }: {
     {omega && <SecurityPipeline events={events} active={!!liveEvents} instrumented={!!selected?.stages?.length} />}
     {run?.advisory?.length ? <details className="mt-4 text-sm">
       <summary className="cursor-pointer">AI second opinions</summary>
-      <p className="my-2 text-slate-300">Adaption reviews redacted evidence after the gateway decision.</p>
+      <p className="my-2 text-slate-300">Adaption reviews redacted evidence before OPA evaluates the request. The gateway enforces its deterministic decision.</p>
       <ul>{run.advisory.map((item) => <li key={item.context}>
         {item.context} ? {item.assessment ?? item.status}{item.category ? ` ? ${item.category.replaceAll("_", " ")}` : ""} ? {ms(item.latency_ms)}
       </li>)}</ul>

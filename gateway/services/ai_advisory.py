@@ -1,5 +1,7 @@
-"""Opt-in second opinions over redacted enterprise evidence, outside enforcement."""
+"""Opt-in second opinions over deterministic, redacted evidence."""
 import asyncio
+from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import os
 from time import perf_counter
@@ -24,6 +26,22 @@ class Advisory(StrictModel):
 
 def enabled():
     return os.getenv("AGENTLOCK_AI_ADVISORY", "").lower() == "true"
+
+
+_enterprise_probe = ContextVar("enterprise_advisory_probe", default=False)
+
+
+@contextmanager
+def permit_enterprise_probe(allowed):
+    token = _enterprise_probe.set(allowed)
+    try:
+        yield
+    finally:
+        _enterprise_probe.reset(token)
+
+
+def requested():
+    return _enterprise_probe.get() and enabled()
 
 
 async def assess(tool):

@@ -43,3 +43,12 @@ class DatasetInventoryTests(unittest.TestCase):
             self.assertEqual(result["label_conflicts"], 1)
             self.assertEqual(result["shared_prompt_groups"], 1)
             self.assertEqual(result["evaluation_groups"], {"development": 0, "held_out": 0})
+
+    def test_evaluation_conversion_requires_explicit_valid_labels(self):
+        from scripts.evaluate_adaption_exports import candidate_record
+
+        fixture = {"role": "developer", "tool": "read_file", "arguments": {"path": "reports/quarterly.txt"},
+                   "category": "benign", "decision": "ALLOW"}
+        self.assertIsNotNone(candidate_record({"evaluation": fixture}, "fixture-1"))
+        self.assertIsNone(candidate_record({"prompt": "example", "completion": "ALLOW"}, "fixture-2"))
+        self.assertIsNone(candidate_record({**fixture, "category": "invented"}, "fixture-3"))

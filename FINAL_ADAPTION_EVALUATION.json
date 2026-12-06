@@ -1,0 +1,65 @@
+{
+  "exports": [
+    {
+      "name": "agent_cybersecurity_prompts.jsonl",
+      "domain": "Agent cybersecurity",
+      "status": "NOT IMPORTED",
+      "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
+      "evaluation": "No evaluation run linked to this export",
+      "training": "No AgentLock training recorded",
+      "readiness": "Unavailable",
+      "normalization": "Not run",
+      "samples": []
+    },
+    {
+      "name": "agentlock_security_prompts.jsonl",
+      "domain": "AgentLock security",
+      "status": "NOT IMPORTED",
+      "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
+      "evaluation": "No evaluation run linked to this export",
+      "training": "No AgentLock training recorded",
+      "readiness": "Unavailable",
+      "normalization": "Not run",
+      "samples": []
+    },
+    {
+      "name": "secure_agent_support_prompts.jsonl",
+      "domain": "Secure agent support",
+      "status": "NOT IMPORTED",
+      "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
+      "evaluation": "No evaluation run linked to this export",
+      "training": "No AgentLock training recorded",
+      "readiness": "Unavailable",
+      "normalization": "Not run",
+      "samples": []
+    },
+    {
+      "name": "agentlock_zero_trust_eval.jsonl",
+      "domain": "Zero-trust evaluation",
+      "status": "NOT IMPORTED",
+      "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
+      "evaluation": "No evaluation run linked to this export",
+      "training": "No AgentLock training recorded",
+      "readiness": "Unavailable",
+      "normalization": "Not run",
+      "samples": []
+    },
+    {
+      "name": "agent_security_prompts.jsonl",
+      "domain": "Agent security",
+      "status": "NOT IMPORTED",
+      "provenance": "Adaption-generated export, supplied provenance; independent review unavailable",
+      "evaluation": "No evaluation run linked to this export",
+      "training": "No AgentLock training recorded",
+      "readiness": "Unavailable",
+      "normalization": "Not run",
+      "samples": []
+    }
+  ],
+  "compatible_by_export": {},
+  "conflicting_groups": 0,
+  "held_out_groups": 0,
+  "development_groups": 0,
+  "label_provenance": "Supplied export labels, no independent review",
+  "evaluated": false
+}
