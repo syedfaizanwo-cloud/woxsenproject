@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Radio,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
@@ -136,7 +138,7 @@ export default function SettingsPage() {
     "rounded-3xl border border-white/[0.13] bg-slate-950/25 backdrop-blur-[30px] backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_15px_40px_rgba(0,0,0,0.2)]";
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden px-5 py-7 text-slate-100 sm:px-8 lg:px-10">
+    <main className="dashboard-page relative isolate overflow-hidden text-slate-100">
       {/* AMBIENT LIGHT */}
       <div className="pointer-events-none absolute -top-32 right-0 -z-10 h-96 w-96 rounded-full bg-sky-500/[0.10] blur-[120px]" />
       <div className="pointer-events-none absolute left-0 top-[45%] -z-10 h-80 w-80 rounded-full bg-violet-500/[0.08] blur-[120px]" />
@@ -264,13 +266,16 @@ export default function SettingsPage() {
               color: "var(--foreground)",
             }}
           >
-            <span className="block text-sm font-bold">☀ Light Theme</span>
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <Sun size={16} aria-hidden="true" />
+              Light theme
+            </span>
             <span className="mt-1 block text-xs" style={{ color: "var(--muted)" }}>
-              Warm ivory, beige and Rosso accents.
+              Warm ivory surfaces with subtle Rosso red accents.
             </span>
             {theme === "light" && (
-              <span className="mt-3 block text-[10px] font-bold" style={{ color: "var(--accent)" }}>
-                ACTIVE THEME
+              <span className="mt-3 block text-xs font-medium" style={{ color: "var(--accent)" }}>
+                Active theme
               </span>
             )}
           </button>
@@ -288,13 +293,16 @@ export default function SettingsPage() {
               color: "var(--foreground)",
             }}
           >
-            <span className="block text-sm font-bold">🌙 Dark Theme</span>
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <Moon size={16} aria-hidden="true" />
+              Dark theme
+            </span>
             <span className="mt-1 block text-xs" style={{ color: "var(--muted)" }}>
-              Deep navy, charcoal and electric accents.
+              Deep navy and charcoal surfaces with clear status colors.
             </span>
             {theme === "dark" && (
-              <span className="mt-3 block text-[10px] font-bold" style={{ color: "var(--accent)" }}>
-                ACTIVE THEME
+              <span className="mt-3 block text-xs font-medium" style={{ color: "var(--accent)" }}>
+                Active theme
               </span>
             )}
           </button>
@@ -635,7 +643,7 @@ export default function SettingsPage() {
           </span>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {[
             { label: "Operating Mode", value: mode },
             { label: "Risk Threshold", value: `${threshold}/100` },
@@ -683,7 +691,3 @@ export default function SettingsPage() {
     </main>
   );
 }
-
-
-
-

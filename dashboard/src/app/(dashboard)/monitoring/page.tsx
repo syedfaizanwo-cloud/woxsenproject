@@ -135,7 +135,6 @@ function StatCard({
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay }}
-      whileHover={{ y: -4 }}
       className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101827]/90 p-5 transition-colors hover:border-white/[0.16]"
     >
       <div className={`absolute -right-8 -top-8 h-28 w-28 rounded-full ${color} opacity-[0.07] blur-3xl transition-opacity group-hover:opacity-20`} />
@@ -212,7 +211,7 @@ export default function MonitoringPage() {
   ];
 
   return (
-    <div className="min-h-screen px-5 py-7 text-white sm:px-8 lg:px-10">
+    <div className="dashboard-page text-white">
       <div className="mx-auto max-w-[1600px]">
 
         {/* PAGE HEADER */}
@@ -249,64 +248,8 @@ export default function MonitoringPage() {
           </div>
         </motion.header>
 
-        {/* INTRODUCTION */}
-        <motion.section
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative mb-7 overflow-hidden rounded-3xl border border-sky-400/[0.16] bg-gradient-to-br from-[#142744] via-[#101b30] to-[#0d1422] p-6 sm:p-8"
-        >
-          <div className="absolute -right-20 -top-32 h-80 w-80 rounded-full bg-sky-400/[0.10] blur-[100px]" />
-
-          <div className="relative flex flex-col justify-between gap-7 lg:flex-row lg:items-center">
-            <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-400/20 bg-sky-400/[0.06] px-3 py-1.5 text-[9px] font-semibold tracking-[0.18em] text-sky-300">
-                <ShieldCheck size={13} />
-                SECURITY EVENT INTELLIGENCE
-              </div>
-
-              <h2 className="max-w-2xl text-2xl font-semibold leading-tight sm:text-3xl">
-                Every tool call.
-                <br />
-                <span className="bg-gradient-to-r from-sky-300 to-cyan-200 bg-clip-text text-transparent">
-                  Under inspection.
-                </span>
-              </h2>
-
-              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">
-                A unified monitoring surface for examining AI agent requests,
-                identifying suspicious behaviour and reviewing security decisions.
-              </p>
-            </div>
-
-            <div className="relative flex h-36 w-36 shrink-0 items-center justify-center self-center lg:mr-8">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-0 rounded-full border border-dashed border-sky-400/30"
-              />
-
-              <motion.div
-                animate={{ rotate: -360 }}
-                transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-4 rounded-full border border-cyan-400/20"
-              />
-
-              <motion.div
-                animate={{ scale: [1, 1.1, 1], opacity: [0.15, 0.3, 0.15] }}
-                transition={{ duration: 3.5, repeat: Infinity }}
-                className="absolute h-24 w-24 rounded-full bg-sky-400/30 blur-2xl"
-              />
-
-              <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-sky-300/30 bg-[#142b4b] shadow-[0_0_45px_rgba(56,189,248,0.2)]">
-                <ScanIcon />
-              </div>
-            </div>
-          </div>
-        </motion.section>
-
         {/* DEMO NOTICE */}
-        <div className="mb-7 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
           <AlertTriangle size={15} className="shrink-0 text-amber-400" />
           <p className="text-[10px] leading-5 text-amber-200/80">
             DEMONSTRATION ENVIRONMENT — The events and metrics shown here are deterministic sample data, not live gateway detections.
@@ -422,7 +365,7 @@ export default function MonitoringPage() {
           </div>
 
           {/* TABLE HEADER */}
-          <div className="hidden grid-cols-[85px_1.15fr_1fr_1.2fr_95px_90px] gap-3 border-b border-white/[0.05] px-5 py-3 text-[8px] font-semibold tracking-widest text-slate-600 xl:grid">
+          <div className="hidden grid-cols-[76px_1.1fr_0.9fr_1.05fr_80px_80px] gap-2 border-b border-white/[0.05] px-4 py-2.5 text-[8px] font-semibold tracking-widest text-slate-600 xl:grid">
             <span>TIME</span>
             <span>AGENT / ROLE</span>
             <span>TOOL</span>
@@ -442,7 +385,7 @@ export default function MonitoringPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: 12 }}
                   transition={{ duration: 0.25, delay: index * 0.04 }}
-                  className="px-5 py-4 transition-colors hover:bg-white/[0.025]"
+                  className="px-4 py-2.5 transition-colors hover:bg-white/[0.025]"
                 >
                   <button
                     type="button"
@@ -452,7 +395,7 @@ export default function MonitoringPage() {
                       )
                     }
                     aria-expanded={expandedEvent === event.id}
-                    className="grid w-full gap-3 text-left xl:grid-cols-[85px_1.15fr_1fr_1.2fr_95px_90px] xl:items-center"
+                    className="grid w-full gap-2 text-left xl:grid-cols-[76px_1.1fr_0.9fr_1.05fr_80px_80px] xl:items-center"
                   >
                     <span className="flex items-center gap-2 text-[10px] text-slate-500">
                       <Clock3 size={12} />
@@ -634,17 +577,3 @@ export default function MonitoringPage() {
     </div>
   );
 }
-
-function ScanIcon() {
-  return (
-    <div className="relative flex h-12 w-12 items-center justify-center">
-      <ShieldCheck size={38} strokeWidth={1.3} className="text-cyan-300" />
-      <motion.div
-        animate={{ opacity: [0.2, 1, 0.2] }}
-        transition={{ duration: 2, repeat: Infinity }}
-        className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]"
-      />
-    </div>
-  );
-}
-

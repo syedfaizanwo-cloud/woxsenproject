@@ -144,7 +144,6 @@ function StatCard({
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay }}
-      whileHover={{ y: -5 }}
       className="group relative overflow-hidden rounded-2xl border border-white/[0.13] bg-slate-950/25 p-5 backdrop-blur-[32px] backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.13),0_15px_40px_rgba(0,0,0,0.22)] transition-all hover:border-white/25"
     >
       <div className={`absolute -right-8 -top-8 h-28 w-28 rounded-full ${color} opacity-[0.09] blur-3xl`} />
@@ -243,7 +242,7 @@ export default function AgentsPage() {
   ];
 
   return (
-    <div className="relative isolate min-h-screen overflow-hidden px-5 py-7 text-white sm:px-8 lg:px-10">
+    <div className="dashboard-page relative isolate overflow-hidden text-white">
 
       {/* LIQUID GLASS BACKGROUND LIGHT SOURCES */}
       <div
@@ -531,13 +530,11 @@ export default function AgentsPage() {
                       </p>
 
                       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{
+                        <div
+                          style={{
                             width: `${Math.max(5, (agent.requests / 1300) * 100)}%`
                           }}
-                          transition={{ duration: 0.9, delay: 0.2 + index * 0.08 }}
-                          className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300"
+                          className="h-full rounded-full bg-sky-500"
                         />
                       </div>
                     </div>

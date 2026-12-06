@@ -230,7 +230,7 @@ export default function ReportsPage() {
   const selected = reports.find((item) => item.id === selectedReport);
 
   return (
-    <main className="min-h-screen space-y-7 bg-[#080e1c] p-6 text-white md:p-8">
+    <main className="dashboard-page space-y-7 bg-[#080e1c] text-white">
       <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
         <div>
           <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">

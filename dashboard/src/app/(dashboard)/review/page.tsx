@@ -7,15 +7,10 @@ import {
   ArrowUpRight,
   Bot,
   CheckCircle2,
-  ChevronDown,
-  ChevronRight,
   Clock3,
   ClipboardCheck,
-  Eye,
-  Fingerprint,
   LockKeyhole,
   Radio,
-  ShieldAlert,
   ShieldCheck,
   Terminal,
   UserCheck,
@@ -203,7 +198,6 @@ function StatCard({
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay }}
-      whileHover={{ y: -4 }}
       className="group relative overflow-hidden rounded-2xl border border-white/[0.17] bg-slate-950/25 backdrop-blur-[30px] backdrop-saturate-150 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_18px_50px_rgba(0,0,0,0.22)] transition-all hover:border-white/[0.30] hover:bg-white/[0.055]"
     >
       <div className={`absolute -right-7 -top-7 h-24 w-24 rounded-full ${color} opacity-[0.07] blur-3xl group-hover:opacity-20`} />
@@ -228,7 +222,6 @@ function StatCard({
 export default function ReviewPage() {
   const [requests, setRequests] = useState(initialRequests);
   const [history, setHistory] = useState<ReviewHistory[]>([]);
-  const [expandedRequest, setExpandedRequest] = useState<string | null>(null);
   const [pendingDecision, setPendingDecision] = useState<{
     id: string;
     decision: ReviewDecision;
@@ -266,7 +259,6 @@ export default function ReviewPage() {
     );
 
     setPendingDecision(null);
-    setExpandedRequest(null);
 
     window.setTimeout(() => setToast(""), 3500);
   }
@@ -280,7 +272,7 @@ export default function ReviewPage() {
   ).length;
 
   return (
-    <div className="relative isolate min-h-screen px-5 py-7 text-white sm:px-8 lg:px-10">
+    <div className="dashboard-page relative isolate text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute left-[8%] top-[18%] h-96 w-96 rounded-full bg-sky-400/[0.09] blur-[120px]" />
         <div className="absolute right-[8%] top-[42%] h-80 w-80 rounded-full bg-violet-500/[0.07] blur-[120px]" />
@@ -322,40 +314,8 @@ export default function ReviewPage() {
           </div>
         </motion.header>
 
-        {/* INTRO BANNER */}
-        <motion.section
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="relative mb-6 overflow-hidden rounded-2xl border border-sky-300/[0.20] bg-gradient-to-br from-white/[0.075] via-sky-400/[0.035] to-white/[0.02] backdrop-blur-2xl p-5 sm:p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_60px_rgba(0,0,0,0.25)]"
-        >
-          <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full bg-sky-400/[0.09] blur-[85px]" />
-
-          <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-            <div>
-              <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-400/20 bg-amber-400/[0.06] px-3 py-1.5 text-[8px] font-bold tracking-[0.18em] text-amber-300">
-                <ShieldAlert size={12} />
-                HUMAN-IN-THE-LOOP SECURITY
-              </span>
-
-              <h2 className="text-2xl font-semibold tracking-tight">
-                Your decision.
-                <span className="text-sky-300"> Your control.</span>
-              </h2>
-
-              <p className="mt-2 max-w-2xl text-xs leading-6 text-slate-400">
-                Inspect suspicious agent actions and make informed approval or rejection decisions.
-              </p>
-            </div>
-
-            <div className="flex h-14 w-14 items-center justify-center self-start rounded-2xl border border-sky-400/20 bg-sky-400/[0.06] text-sky-300 sm:self-center">
-              <Fingerprint size={29} strokeWidth={1.4} />
-            </div>
-          </div>
-        </motion.section>
-
         {/* DEMO NOTICE */}
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
+        <div className="mb-5 flex items-center gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
           <AlertTriangle size={14} className="shrink-0 text-amber-400" />
           <p className="text-[10px] leading-5 text-amber-200/90">
             DEMO MODE — Approval and rejection decisions update this interface only. No live gateway enforcement is connected.
@@ -474,9 +434,14 @@ export default function ReviewPage() {
 
                         <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-400/10 bg-amber-400/[0.035] p-3">
                           <AlertTriangle size={13} className="mt-0.5 shrink-0 text-amber-400" />
-                          <p className="text-[11px] leading-5 text-slate-200">
-                            {request.reason}
-                          </p>
+                          <div>
+                            <p className="text-[9px] font-semibold text-amber-300">
+                              Trigger reason
+                            </p>
+                            <p className="mt-1 text-[11px] leading-5 text-slate-200">
+                              {request.reason}
+                            </p>
+                          </div>
                         </div>
                       </div>
 
@@ -509,6 +474,36 @@ export default function ReviewPage() {
                       </div>
                     </div>
 
+                    <details className="mt-4 rounded-lg border border-white/[0.09] bg-white/[0.02]">
+                      <summary className="cursor-pointer px-3 py-2.5 text-[10px] font-semibold text-slate-300 marker:text-sky-400">
+                        Tool arguments and request context
+                      </summary>
+                      <div className="grid gap-3 border-t border-white/[0.07] p-3 lg:grid-cols-2">
+                        <div>
+                          <p className="text-[9px] font-semibold text-slate-400">
+                            Context
+                          </p>
+                          <p className="mt-1 text-[10px] leading-5 text-slate-300">
+                            {request.context}
+                          </p>
+                          <p className="mt-2 text-[9px] text-slate-500">
+                            Target resource: {request.resource}
+                          </p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[9px] font-semibold text-slate-400">
+                            {request.tool} arguments
+                          </p>
+                          <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-md bg-black/20 p-2 font-mono text-[10px] leading-5 text-sky-200 [overflow-wrap:anywhere]">
+                            {request.payload}
+                          </pre>
+                        </div>
+                      </div>
+                      <p className="border-t border-white/[0.07] px-3 py-2 text-[9px] text-amber-300/70">
+                        Sample inspection data only; no live gateway request.
+                      </p>
+                    </details>
+
                     {/* TIMESTAMP + CONTROLS */}
                     <div className="mt-5 flex flex-col justify-between gap-4 border-t border-white/[0.07] pt-4 sm:flex-row sm:items-center">
                       <div className="space-y-1.5">
@@ -522,22 +517,6 @@ export default function ReviewPage() {
                       </div>
 
                       <div className="flex flex-wrap gap-2">
-                        <button
-                          onClick={() =>
-                            setExpandedRequest(
-                              expandedRequest === request.id ? null : request.id
-                            )
-                          }
-                          className="flex items-center gap-2 rounded-lg border border-white/[0.10] bg-white/[0.03] px-3 py-2.5 text-[10px] font-semibold text-slate-300 transition hover:bg-white/[0.08]"
-                        >
-                          <Eye size={13} />
-                          Inspect
-                          {expandedRequest === request.id
-                            ? <ChevronDown size={12} />
-                            : <ChevronRight size={12} />
-                          }
-                        </button>
-
                         <button
                           onClick={() =>
                             setPendingDecision({
@@ -565,54 +544,6 @@ export default function ReviewPage() {
                         </button>
                       </div>
                     </div>
-
-                    {/* REQUEST INSPECTION */}
-                    <AnimatePresence>
-                      {expandedRequest === request.id && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.25 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="mt-5 grid gap-4 border-t border-white/[0.07] pt-5 lg:grid-cols-2">
-                            <div>
-                              <p className="text-[9px] font-bold tracking-widest text-slate-400">
-                                REQUEST CONTEXT
-                              </p>
-
-                              <p className="mt-3 text-xs leading-6 text-slate-300">
-                                {request.context}
-                              </p>
-
-                              <div className="mt-4 rounded-xl border border-white/[0.10] bg-slate-900/20 backdrop-blur-[24px] backdrop-saturate-150 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]">
-                                <p className="text-[9px] font-semibold tracking-widest text-slate-400">
-                                  TARGET RESOURCE
-                                </p>
-                                <p className="mt-2 text-xs text-slate-200">
-                                  {request.resource}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div>
-                              <p className="text-[9px] font-bold tracking-widest text-slate-400">
-                                TOOL ARGUMENTS / SAMPLE PAYLOAD
-                              </p>
-
-                              <pre className="mt-3 overflow-x-auto rounded-xl border border-sky-300/[0.15] bg-slate-950/30 backdrop-blur-[28px] backdrop-saturate-150 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] text-[10px] leading-6 text-sky-200">
-{request.payload}
-                              </pre>
-                            </div>
-
-                            <div className="rounded-lg border border-amber-400/10 bg-amber-400/[0.025] p-3 text-[9px] leading-5 text-amber-200/80 lg:col-span-2">
-                              DEMONSTRATION PAYLOAD — This is sample inspection data, not an actual gateway request.
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
                   </div>
                 </motion.div>
               ))}
@@ -811,5 +742,3 @@ export default function ReviewPage() {
     </div>
   );
 }
-
-

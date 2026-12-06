@@ -8,7 +8,7 @@ import {
   Activity, AlertTriangle, ArrowUpRight, Bot, CheckCircle2,
   ChevronDown, ChevronRight, Clock3, DatabaseZap, Eye,
   FileWarning, Fingerprint, Gauge, KeyRound, LockKeyhole,
-  Play, Radio, ScanSearch, ShieldAlert, ShieldCheck,
+  Radio, ScanSearch, ShieldAlert, ShieldCheck,
   Terminal, Workflow, Wrench, Zap
 } from "lucide-react";
 
@@ -180,7 +180,6 @@ function StatCard({
       initial={{ opacity: 0, y: 22 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay }}
-      whileHover={{ y: -5, transition: { duration: 0.2 } }}
       className="group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101827]/90 p-5 transition-colors hover:border-white/[0.16]"
     >
       <div className={`absolute -right-8 -top-8 h-28 w-28 rounded-full ${color} opacity-[0.07] blur-3xl transition-opacity group-hover:opacity-20`} />
@@ -201,14 +200,6 @@ function StatCard({
         </div>
       </div>
 
-      <div className="mt-5 h-[2px] overflow-hidden rounded-full bg-white/[0.06]">
-        <motion.div
-          initial={{ width: 0 }}
-          animate={{ width: "75%" }}
-          transition={{ duration: 1.1, delay: delay + 0.2 }}
-          className={`h-full rounded-full ${color}`}
-        />
-      </div>
     </motion.div>
   );
 }
@@ -244,7 +235,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen px-5 py-7 text-white sm:px-8 lg:px-10">
+    <div className="dashboard-page text-white">
       <div className="mx-auto max-w-[1600px]">
 
         {/* HEADER */}
@@ -281,117 +272,8 @@ export default function Home() {
           </div>
         </motion.header>
 
-        {/* HERO */}
-        <motion.section
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="relative mb-7 overflow-hidden rounded-[28px] border border-sky-400/[0.18] bg-gradient-to-br from-[#142744] via-[#101b30] to-[#0d1422] p-6 sm:p-9"
-        >
-          <div className="absolute -right-24 -top-28 h-96 w-96 rounded-full bg-blue-500/[0.12] blur-[100px]" />
-          <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-cyan-400/[0.07] blur-[100px]" />
-
-          <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_340px]">
-            <div>
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-[9px] font-semibold tracking-[0.2em] text-emerald-300">
-                <ShieldCheck size={13} />
-                AUTONOMOUS DEFENSE SYSTEM
-              </div>
-
-              <h2 className="max-w-2xl text-3xl font-semibold leading-[1.15] tracking-tight sm:text-4xl lg:text-[48px]">
-                Protect every agent.
-                <br />
-                <span className="bg-gradient-to-r from-sky-300 via-blue-300 to-cyan-200 bg-clip-text text-transparent">
-                  Inspect every action.
-                </span>
-              </h2>
-
-              <p className="mt-5 max-w-xl text-sm leading-7 text-slate-400">
-                A unified security operations interface for monitoring AI
-                agents, detecting malicious tool calls and enforcing security
-                policies across autonomous workflows.
-              </p>
-
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a
-                  href="/simulator"
-                  className="group inline-flex items-center gap-2 rounded-xl bg-blue-500 px-5 py-3.5 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 transition-all hover:-translate-y-0.5 hover:bg-blue-400"
-                >
-                  <Play size={14} fill="currentColor" />
-                  Launch Attack Simulator
-                  <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-
-                <a
-                  href="/monitoring"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3.5 text-xs font-medium text-slate-200 transition-all hover:bg-white/[0.09]"
-                >
-                  Explore Monitoring
-                  <ChevronRight size={14} />
-                </a>
-              </div>
-
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-[10px] text-slate-500">
-                <span className="flex items-center gap-2">
-                  <LockKeyhole size={12} className="text-emerald-400" />
-                  POLICY ENFORCEMENT DEMO
-                </span>
-                <span className="flex items-center gap-2">
-                  <Fingerprint size={12} className="text-sky-400" />
-                  AI THREAT ANALYSIS
-                </span>
-              </div>
-            </div>
-
-            {/* ANIMATED SHIELD */}
-            <div className="relative mx-auto flex h-[270px] w-[270px] items-center justify-center">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 35, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-1 rounded-full border border-dashed border-sky-300/25"
-              />
-
-              <motion.div
-                animate={{ rotate: -360 }}
-                transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-7 rounded-full border border-cyan-300/20"
-              />
-
-              <motion.div
-                animate={{ scale: [1, 1.1, 1], opacity: [0.13, 0.28, 0.13] }}
-                transition={{ duration: 4, repeat: Infinity }}
-                className="absolute h-44 w-44 rounded-full bg-blue-400/30 blur-3xl"
-              />
-
-              <div className="absolute inset-[54px] rounded-full border border-sky-300/20 bg-blue-400/[0.05]" />
-
-              <div className="relative flex h-32 w-32 items-center justify-center rounded-full border border-sky-300/30 bg-[#142b4b] shadow-[0_0_65px_rgba(59,130,246,0.25)]">
-                <ShieldCheck size={65} strokeWidth={1.1} className="text-cyan-300" />
-              </div>
-
-              <motion.div
-                animate={{ y: [-4, 4, -4] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="absolute -right-4 top-10 rounded-xl border border-emerald-400/20 bg-[#102b2a] px-3 py-2 text-[9px] font-bold tracking-wider text-emerald-300 shadow-xl"
-              >
-                <LockKeyhole size={12} className="mr-1.5 inline" />
-                DEFENSE ACTIVE
-              </motion.div>
-
-              <motion.div
-                animate={{ y: [3, -3, 3] }}
-                transition={{ duration: 3.5, repeat: Infinity }}
-                className="absolute -bottom-1 left-0 rounded-xl border border-sky-400/20 bg-[#142544] px-3 py-2 text-[9px] font-bold tracking-wider text-sky-300 shadow-xl"
-              >
-                <Fingerprint size={12} className="mr-1.5 inline" />
-                AGENT PROTECTION
-              </motion.div>
-            </div>
-          </div>
-        </motion.section>
-
         {/* DEMO NOTICE */}
-        <div className="mb-7 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
+        <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
           <AlertTriangle size={15} className="shrink-0 text-amber-400" />
           <p className="text-[10px] leading-5 text-amber-200/80">
             DEMONSTRATION ENVIRONMENT — Metrics and events below are deterministic
@@ -400,7 +282,7 @@ export default function Home() {
         </div>
 
         {/* KPI CARDS */}
-        <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             title="TOOL CALLS MONITORED"
             value={DEMO_METRICS.totalToolCalls.toLocaleString("en-US")}
@@ -426,20 +308,23 @@ export default function Home() {
             delay={0.22}
           />
           <StatCard
+            title="MANUAL REVIEW"
+            value={DEMO_METRICS.manualReview.toString()}
+            detail="Illustrative review decisions"
+            icon={Eye}
+            color="bg-amber-400"
+            delay={0.28}
+          />
+        </div>
+
+        <div className="mb-8 grid gap-4 sm:grid-cols-2">
+          <StatCard
             title="BENIGN REQUESTS ALLOWED"
             value={DEMO_METRICS.benignAllowed.toLocaleString("en-US")}
             detail="Illustrative allowed requests"
             icon={CheckCircle2}
             color="bg-blue-400"
-            delay={0.28}
-          />
-          <StatCard
-            title="MANUAL REVIEW"
-            value={DEMO_METRICS.manualReview.toString()}
-            detail="Illustrative pending decisions"
-            icon={Eye}
-            color="bg-amber-400"
-            delay={0.34}
+            delay={0.1}
           />
           <StatCard
             title="CURRENT SYSTEM STATUS"
@@ -447,7 +332,7 @@ export default function Home() {
             detail={`Gateway ${DEMO_SYSTEM_STATUS.gateway.toLowerCase()}`}
             icon={Gauge}
             color="bg-violet-400"
-            delay={0.4}
+            delay={0.16}
           />
         </div>
 
@@ -482,7 +367,6 @@ export default function Home() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.35 + index * 0.1 }}
-                  whileHover={{ y: -4 }}
                   className="relative rounded-xl border border-white/[0.07] bg-white/[0.025] p-4"
                 >
                   <div className="mb-4 flex items-center justify-between">
@@ -690,10 +574,8 @@ export default function Home() {
                     </span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${(category.count / 32) * 100}%` }}
-                      transition={{ duration: 0.9 }}
+                    <div
+                      style={{ width: `${(category.count / 32) * 100}%` }}
                       className={`h-full rounded-full ${category.bar}`}
                     />
                   </div>
@@ -899,4 +781,3 @@ export default function Home() {
     </div>
   );
 }
-

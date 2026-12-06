@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -335,6 +335,15 @@ export default function SimulatorPage() {
 
   const currentAttack = attackTypes[selected];
 
+  useEffect(() => {
+    const scenarioId = new URLSearchParams(window.location.search).get("scenario");
+    const scenarioIndex = attackTypes.findIndex((attack) => attack.id === scenarioId);
+
+    if (scenarioIndex >= 0) {
+      setSelected(scenarioIndex);
+    }
+  }, []);
+
   async function simulateAttack() {
     if (loading) return;
 
@@ -539,12 +548,16 @@ export default function SimulatorPage() {
     }
   }
 
-  const completedStages = result
-    ? pipelineStages.length
-    : activeStage + 1;
+  const stageOutcomes = [
+    `Request parsed · ${Object.keys(currentAttack.payload).length} fields`,
+    currentAttack.signals[0],
+    `${currentAttack.severity} risk · ${currentAttack.risk}/100`,
+    `Policy engine returned ${currentAttack.decision}`,
+    `Final decision · ${currentAttack.decision}`,
+  ];
 
   return (
-    <div className="relative isolate min-h-screen overflow-hidden px-5 py-7 text-white sm:px-8 lg:px-10">
+    <div className="dashboard-page relative isolate overflow-hidden text-white">
       {/* LIQUID GLASS LIGHT SOURCES */}
       <div
         aria-hidden="true"
@@ -629,7 +642,7 @@ export default function SimulatorPage() {
         </div>
 
         {/* MAIN SIMULATOR */}
-        <div className="grid items-start gap-6 xl:grid-cols-[0.82fr_1.18fr]">
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(280px,0.78fr)_minmax(0,1.22fr)]">
           {/* SCENARIO SELECTOR */}
           <motion.section
             initial={{ opacity: 0, y: 15 }}
@@ -662,7 +675,6 @@ export default function SimulatorPage() {
                 return (
                   <motion.button
                     key={attack.id}
-                    whileHover={!loading ? { x: 3 } : undefined}
                     whileTap={!loading ? { scale: 0.99 } : undefined}
                     disabled={loading}
                     onClick={() => {
@@ -799,7 +811,7 @@ export default function SimulatorPage() {
                 </div>
               </div>
 
-              <pre className="max-h-[340px] overflow-auto p-4 text-[10px] leading-6 text-cyan-100 sm:p-5">
+              <pre className="max-h-[340px] overflow-x-hidden overflow-y-auto whitespace-pre-wrap break-words p-4 text-[10px] leading-6 text-cyan-100 [overflow-wrap:anywhere] sm:p-5">
                 <code>{JSON.stringify(currentAttack.payload, null, 2)}</code>
               </pre>
             </div>
@@ -807,11 +819,10 @@ export default function SimulatorPage() {
             {/* ACTIONS */}
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <motion.button
-                whileHover={!loading ? { scale: 1.01 } : undefined}
                 whileTap={!loading ? { scale: 0.98 } : undefined}
                 onClick={simulateAttack}
                 disabled={loading}
-                className="flex flex-1 items-center justify-center gap-3 rounded-xl border border-sky-300/25 bg-gradient-to-r from-sky-600 to-blue-600 px-5 py-4 text-xs font-bold tracking-wider text-white shadow-[0_8px_30px_rgba(14,165,233,0.19)] transition hover:from-sky-500 hover:to-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex flex-1 items-center justify-center gap-3 rounded-xl border border-sky-300/25 bg-sky-600 px-5 py-4 text-xs font-semibold text-white transition-colors hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <Activity size={17} className="animate-pulse" />
@@ -825,11 +836,8 @@ export default function SimulatorPage() {
                     ? "REPLAY SIMULATION"
                     : "RUN ATTACK SIMULATION"}
               </motion.button>
-                
-
-
               <button
-                  onClick={resetSimulation}
+                onClick={resetSimulation}
                 disabled={loading}
                 className="flex items-center justify-center gap-2 rounded-xl border border-white/[0.13] bg-white/[0.035] px-5 py-4 text-[10px] font-semibold tracking-wider text-slate-300 transition hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -865,13 +873,14 @@ export default function SimulatorPage() {
                 {pipelineStages.map((item, index) => {
                   const StageIcon = item.icon;
                   const isActive = activeStage === index && loading;
-                  const isComplete = index < completedStages;
+                  const isComplete = result !== null || (loading && index < activeStage);
+                  const hasStarted = isActive || isComplete;
 
                   return (
                     <motion.div
                       key={item.name}
                       animate={{
-                        opacity: isComplete || loading ? 1 : 0.58,
+                        opacity: hasStarted ? 1 : 0.5,
                       }}
                       className={`relative flex items-center gap-3 rounded-xl border p-3 transition-all ${
                         isActive
@@ -914,12 +923,16 @@ export default function SimulatorPage() {
                         </p>
 
                         <p className="mt-1 text-[9px] text-slate-400">
-                          {item.detail}
+                          {hasStarted ? stageOutcomes[index] : item.detail}
                         </p>
                       </div>
 
                       <span className="text-[8px] font-semibold tracking-wider text-slate-400">
-                        {isComplete ? "DONE" : isActive ? "RUNNING" : "WAITING"}
+                        {isComplete
+                          ? "DONE"
+                          : isActive
+                            ? "RUNNING"
+                            : "WAITING"}
                       </span>
                     </motion.div>
                   );
@@ -1005,14 +1018,12 @@ export default function SimulatorPage() {
                   </div>
 
                   <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/[0.08]">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${result.risk}%` }}
-                      transition={{ duration: 0.9, delay: 0.2 }}
+                    <div
+                      style={{ width: `${result.risk}%` }}
                       className={`h-full rounded-full ${
                         result.decision === "BLOCK"
-                          ? "bg-gradient-to-r from-rose-600 to-red-400"
-                          : "bg-gradient-to-r from-amber-500 to-yellow-300"
+                          ? "bg-rose-600"
+                          : "bg-amber-400"
                       }`}
                     />
                   </div>
@@ -1115,24 +1126,6 @@ export default function SimulatorPage() {
           )}
         </AnimatePresence>
 
-        {/* EMPTY STATE */}
-        {!result && !loading && (
-          <div className="mt-7 flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/[0.14] bg-slate-950/15 px-5 py-10 text-center backdrop-blur-xl">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-sky-300/15 bg-sky-400/[0.06] text-sky-300">
-              <ShieldCheck size={27} />
-            </div>
-
-            <p className="mt-4 text-sm font-semibold text-slate-200">
-              Security report awaiting simulation
-            </p>
-
-            <p className="mt-2 max-w-md text-[10px] leading-5 text-slate-400">
-              Select an attack scenario and run the simulation. Your analysis
-              pipeline and security report will appear here.
-            </p>
-          </div>
-        )}
-
         {/* FOOTER */}
         <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-5 pb-4 text-[9px] tracking-wide text-slate-400">
           <span>AGENTLOCK 2.0 · AI SECURITY TEST ENVIRONMENT</span>
@@ -1146,5 +1139,3 @@ export default function SimulatorPage() {
     </div>
   );
 }
-
-
