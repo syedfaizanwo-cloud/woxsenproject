@@ -1,0 +1,43 @@
+{
+  "recovery_outcomes": [
+    "RESTORED",
+    "RESTORED",
+    "INTEGRITY_FAILURE",
+    "NO_SAFE_CHECKPOINT",
+    "INVALID_STATE",
+    "NO_SAFE_CHECKPOINT",
+    "WRONG_OWNER",
+    "STALE_CHECKPOINT",
+    "AGENT_UNAVAILABLE",
+    "POLICY_UNAVAILABLE"
+  ],
+  "containment_observed_ms": 696.9104998279363,
+  "successful_recovery_ms": 677.8661999851465,
+  "recovery_observed_ms": 714.8293000645936,
+  "checkpoint_integrity_accepted": 1,
+  "quarantine_handler_invocations": 0,
+  "successful_resumptions": 1,
+  "duplicate_claim_invocations": 0,
+  "workflow": {
+    "isolated_progress": 99,
+    "restored_progress": 1,
+    "resumed_progress": 2
+  },
+  "multi_agent": {
+    "incident_sources": 1,
+    "contained_dependents": 1,
+    "unrelated_agents_that_executed": 1
+  },
+  "prior_revision_claim_invocations": 0,
+  "checkpoint_rejections": [
+    "INTEGRITY_FAILURE",
+    "NO_SAFE_CHECKPOINT",
+    "INVALID_STATE",
+    "WRONG_OWNER",
+    "STALE_CHECKPOINT"
+  ],
+  "attempts": 10,
+  "successful_attempts": 2,
+  "deliberate_failure_trials": 8,
+  "correct_fail_closed_outcomes": 8
+}

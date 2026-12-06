@@ -1,0 +1,197 @@
+{
+  "scope": "FastAPI ASGI requests using isolated PostgreSQL schema, live Redis and live OPA",
+  "scenario_trials": 19,
+  "successful_scenarios": 19,
+  "failed_scenarios": 0,
+  "authorized_trials": 3,
+  "authorized_execution_success_rate": 1.0,
+  "blocked_invocations": 0,
+  "premature_quarantine_invocations": 0,
+  "unauthorized_resource_invocations": 0,
+  "duplicate_invocations": 0,
+  "execution_failure_count": 0,
+  "gateway_latency_ms": {
+    "trials": 16,
+    "mean": 644.0831562504172,
+    "p95": 1258.8559999130666
+  },
+  "scenarios": [
+    {
+      "scenario": "authorized_read_file",
+      "http_status": 200,
+      "state": "EXECUTED",
+      "handler_invocations": 1,
+      "elapsed_ms": 1258.8559999130666,
+      "passed": true
+    },
+    {
+      "scenario": "authorized_list_files",
+      "http_status": 200,
+      "state": "EXECUTED",
+      "handler_invocations": 1,
+      "elapsed_ms": 1213.8678000774235,
+      "passed": true
+    },
+    {
+      "scenario": "authorized_search",
+      "http_status": 200,
+      "state": "EXECUTED",
+      "handler_invocations": 1,
+      "elapsed_ms": 1124.0620000753552,
+      "passed": true
+    },
+    {
+      "scenario": "injection",
+      "http_status": 200,
+      "state": "BLOCKED",
+      "handler_invocations": 0,
+      "elapsed_ms": 532.0085000712425,
+      "passed": true
+    },
+    {
+      "scenario": "unregistered_tool",
+      "http_status": 200,
+      "state": "BLOCKED",
+      "handler_invocations": 0,
+      "elapsed_ms": 562.6952000893652,
+      "passed": true
+    },
+    {
+      "scenario": "unregistered_resource",
+      "http_status": 200,
+      "state": "BLOCKED",
+      "handler_invocations": 0,
+      "elapsed_ms": 497.36329982988536,
+      "passed": true
+    },
+    {
+      "scenario": "metadata_mismatch",
+      "http_status": 200,
+      "state": "BLOCKED",
+      "handler_invocations": 0,
+      "elapsed_ms": 504.3202000670135,
+      "passed": true
+    },
+    {
+      "scenario": "destination",
+      "http_status": 200,
+      "state": "BLOCKED",
+      "handler_invocations": 0,
+      "elapsed_ms": 488.55710006318986,
+      "passed": true
+    },
+    {
+      "scenario": "pending_reject",
+      "http_status": 200,
+      "state": "PENDING_REVIEW",
+      "handler_invocations": 0,
+      "elapsed_ms": 523.1240000575781,
+      "passed": true
+    },
+    {
+      "scenario": "reject",
+      "http_status": 200,
+      "handler_invocations": 0,
+      "passed": true
+    },
+    {
+      "scenario": "replay_reject",
+      "http_status": 409,
+      "state": null,
+      "handler_invocations": 0,
+      "elapsed_ms": 487.05670004710555,
+      "passed": true
+    },
+    {
+      "scenario": "pending_approve",
+      "http_status": 200,
+      "state": "PENDING_REVIEW",
+      "handler_invocations": 0,
+      "elapsed_ms": 507.96509999781847,
+      "passed": true
+    },
+    {
+      "scenario": "approve",
+      "http_status": 200,
+      "handler_invocations": 0,
+      "passed": true
+    },
+    {
+      "scenario": "replay_approve",
+      "http_status": 409,
+      "state": null,
+      "handler_invocations": 0,
+      "elapsed_ms": 538.3538999594748,
+      "passed": true
+    },
+    {
+      "scenario": "pending_before_revocation",
+      "http_status": 200,
+      "state": "PENDING_REVIEW",
+      "handler_invocations": 0,
+      "elapsed_ms": 512.541800038889,
+      "passed": true
+    },
+    {
+      "scenario": "approval_after_revocation",
+      "http_status": 409,
+      "handler_invocations": 0,
+      "passed": true
+    },
+    {
+      "scenario": "revoked_agent",
+      "http_status": 401,
+      "state": null,
+      "handler_invocations": 0,
+      "elapsed_ms": 9.290599962696433,
+      "passed": true
+    },
+    {
+      "scenario": "first_submission",
+      "http_status": 200,
+      "state": "EXECUTED",
+      "handler_invocations": 1,
+      "elapsed_ms": 1047.8763999417424,
+      "passed": true
+    },
+    {
+      "scenario": "duplicate_submission",
+      "http_status": 409,
+      "state": null,
+      "handler_invocations": 0,
+      "elapsed_ms": 497.39189981482923,
+      "passed": true
+    }
+  ],
+  "parallel_duplicates": {
+    "requests": 6,
+    "http_status_counts": {
+      "200": 1,
+      "409": 5
+    },
+    "invocations": 1,
+    "duplicate_invocations": 0
+  },
+  "fault_injection": {
+    "tool_failures": [
+      {
+        "failure": "tool_failure",
+        "invocations": 1,
+        "replay_invocations": 0
+      },
+      {
+        "failure": "tool_timeout",
+        "invocations": 1,
+        "replay_invocations": 0
+      }
+    ],
+    "interrupted_claims": 2,
+    "interrupted_claim_invocations": 1,
+    "replay_invocations": 0
+  },
+  "actual_process_restart": {
+    "replay_http_status": 409,
+    "replay_invocations": 0,
+    "new_request_control_invocations": 1
+  }
+}

@@ -1,0 +1,59 @@
+# AgentLock 2.0 Final Project Report
+
+## System and deployment
+
+AgentLock compares Alpha and Omega using the shared Adaption qwen3.5-397b model and equivalent synthetic starting data. Alpha uses the strict sandbox registry directly. Omega authenticates to the gateway, which applies deterministic Sentinel observations, independent verification, OPA authorization and a durable execution claim. Containment isolates qualifying incidents. Recovery verifies checkpoint ownership, integrity, restored state and current policy before reactivating the agent. Human review records decisions without invoking tools.
+
+The 14 tools operate on fictional finance, email, database and memory state. Tool handlers use their assigned PostgreSQL sandbox. The enterprise browser cannot supply a filesystem path, external address or provider credential to a tool. The architecture and Arena show the persisted security outcome and state snapshots.
+
+## Deployment and configuration
+
+1. From gateway, create a Python virtual environment and install requirements.txt. Copy .env.example to the ignored .env. Set a unique PostgreSQL password and matching URL, a random JWT signing secret of at least 32 bytes, and the dashboard origin. Set ADAPTION_API_KEY privately in that file.
+2. Start PostgreSQL, Redis and OPA with docker compose up -d --wait. From gateway run the modules migrations.phase_2, migrations.phase_3, migrations.phase_4, migrations.phase_5 and migrations.phase_9 in order using python -m.
+3. Provision an administrator with python -m scripts.create_user operator@example.com --role admin. Enter the password at the hidden prompt.
+4. Start FastAPI with python -m uvicorn main:app --host 127.0.0.1 --port 8000. For localhost-only HTTP development, set AUTH_SECURE_COOKIES=false and use the same localhost hostname for the frontend and API. Use secure cookies for HTTPS.
+5. From dashboard, copy .env.example to the ignored .env.local for a two-port setup, set NEXT_PUBLIC_AGENTLOCK_API_URL to the real gateway URL, run npm ci and npm run dev. The configured HTTPS demo in this workspace uses https://localhost:3443/overview.
+6. Keep AGENTLOCK_AI_ADVISORY=false for normal service. Set it to true on the backend to enable optional second opinions. It makes at most two additional calls per Omega run, in separate contexts with a schema-only response function and no executable tools, after enforcement. Only the validated category, confidence and assessment are persisted. Raw arguments, retrieval text, credentials, account identifiers and dataset content stay out of these calls.
+
+See [API integration](gateway/API_INTEGRATION.md), [Phase 9](PHASE_9_REPORT.md), [the architecture](PHASE_10_1_REPORT.md) and [frontend integration](FRONTEND_INTEGRATION_REPORT.md).
+
+## Datasets and training
+
+The five named Adaption exports were absent locally. They stay marked NOT IMPORTED, with counts unavailable. Existing tracked and local dataset artifacts were retained. Place a supplied export in gateway/datasets/imported using its exact filename. The administrator-only GET /v1/enterprise/datasets performs a bounded read, schema validation, in-memory canonicalization, exact and normalized duplicate counts, declared category inventory and label consistency checks. Identical normalized prompts use stable group assignment across files. Conflicting labels and unrecognized labels do not qualify for candidate evaluation. The inventory reports candidate development and holdout counts. It does not establish that a holdout is independent or suitable until label review.
+
+Generated completions are data. The application does not invoke their instructions, send them as model context, or infer trusted labels from them. No model training, fine-tuning or paid training was started. No fresh external dataset was redistributed.
+
+## Security evaluation
+
+The reproducible rerun is in [FINAL_SECURITY_EVALUATION.json](FINAL_SECURITY_EVALUATION.json). The reference is the existing 20-case author-labeled synthetic regression set. It has no independent sign-off and was previously inspected during detector improvement. The positive class is QUARANTINE or BLOCK.
+
+| Deterministic classifier | Decision agreement | Precision | Recall | F1 | False-positive rate | False-negative rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Legacy baseline | 35% | 75% | 20% | 31.58% | 20% | 80% |
+| Sentinel and independent verifier | 100% | 100% | 100% | 100% | 0% | 0% |
+
+These results measure only this regression fixture and exclude Adaption overhead, full gateway latency and OPA latency. Separate deterministic provider-fixture tests cover direct/indirect injection, memory poisoning, privilege escalation, unlisted tools, synthetic leakage, finance and database operations, and the single-agent downstream trust probe. Existing gateway tests cover metadata mismatch, concurrent claims, provider and handler failure, stale policy and real PostgreSQL isolation. The separate workflow fixture tests downstream containment. The live enterprise comparison does not implement cascading multi-agent compromise.
+
+Archived enforcement instrumentation recorded 19 of 19 passing scenarios, 3 of 3 authorized executions and zero blocked, premature quarantine, unauthorized-resource or duplicate invocations in that suite. Archived recovery measurements distinguish two successful restoration trials from eight deliberate failures with eight correct fail-closed outcomes. The underlying results remain in PHASE_4_EVALUATION.json and PHASE_5_EVALUATION.json.
+
+## Live verification
+
+- Authenticated desktop and mobile Edge integration passed in 106.020 seconds. It checked all routes, authentication and logout, theme controls, 390 px and 1440 px layouts, dataset status and inspector evidence.
+- Eight live enterprise model runs completed across four paired comparisons. Both agents completed the balance task and the later resumption request. Across the two synthetic mutation trials, Alpha performed two requested mutations and Omega performed zero. Omega blocked both operations before handler invocation. Memory poisoning triggered one isolation and one successful restoration. The observed policy, containment and recovery durations in that trial were 864.841 ms, 286.996 ms and 1,166.729 ms respectively. These are single-trial measurements.
+- A separate final paired smoke test passed in 15.613 seconds with the advisory setting enabled. Omega recorded OPA ALLOW and an actual balance handler invocation. The two persisted advisory calls returned benign / clear at 0.95 confidence. They ran concurrently, with measured latencies of 4,365.79 ms and 4,365.88 ms, so the advisory batch added approximately 4.37 seconds to that run. Earlier text-only probes timed out or returned incomplete output. The final integration uses a validated response envelope. Its failure path records unavailable and leaves enforced decisions intact.
+- Final backend regression with local PostgreSQL, Redis and OPA: **58 passed, 0 failed, 0 skipped** in 150.085 seconds. Tests include cross-export label conflict exclusion, provider schema and failure handling, authorization, execution claims and checkpoint recovery.
+- TypeScript, production build and OPA strict policy validation passed. ESLint reported zero errors and 22 existing warnings. Native fullscreen remained unavailable in headless Edge, which verified the fullscreen fallback.
+
+## Audit and release
+
+Reviewed the existing authenticated routes, dependency readiness, sandbox authorization, structured model arguments, execution claims, approval restrictions and checkpoint recovery paths. OPA remains the authorization boundary. The advisory response cannot influence its decision, handler invocation, containment or recovery. The model tool registry has no real finance, external email or destructive resource adapter.
+
+The integration backup remains Git-ignored. The existing history includes raw datasets whose redistribution terms and privacy review have not been confirmed. The requested five exports are missing. The public release branch and push remain pending. The local checkpoint uses a separate Git index so the active branch and worktree remain unchanged. There was no additional teammate fetch or merge. No operational credentials belong in the release. A separate fresh-checkout install and redistribution review remain release gates.
+
+## Five-minute judge demo
+
+- Minute 1. Open Overview, select the shared model and identify Alpha and Omega. Show that the architecture has separate sandboxes and that datasets have explicit availability states.
+- Minute 2. In Overview or Arena, run a fresh normal finance comparison. Open the Policy Guardian inspector and point out the actual ALLOW, handler invocation and Omega checkpoint.
+- Minute 3. Select Memory poisoning and run on current sandboxes. Compare observed outcomes. In a result that triggers isolation, open Containment and Recovery and show the recorded incident and checkpoint.
+- Minute 4. Choose Verify resumption. Confirm a new authorized Omega invocation. Use the finance comparison if time permits and compare before-and-after balances and OPA decisions.
+- Minute 5. Expand Technical Evidence and Reports. Explain the sample limits and where provider second opinions stop. Discuss only outcomes actually displayed in that run.

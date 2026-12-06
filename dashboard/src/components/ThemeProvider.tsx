@@ -4,7 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -17,29 +17,28 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function subscribeToTheme(listener: () => void) {
+  window.addEventListener("storage", listener);
+  window.addEventListener("agentlock-theme-change", listener);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener("agentlock-theme-change", listener);
+  };
+}
+
+function readTheme(): Theme {
+  return localStorage.getItem("agentlock-theme") === "light" ? "light" : "dark";
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
-  const [mounted, setMounted] = useState(false);
-
+  const theme = useSyncExternalStore<Theme>(subscribeToTheme, readTheme, () => "dark");
   useEffect(() => {
-    const savedTheme = localStorage.getItem("agentlock-theme");
-
-    if (savedTheme === "light" || savedTheme === "dark") {
-      setThemeState(savedTheme);
-    }
-
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("agentlock-theme", theme);
-  }, [theme, mounted]);
+  }, [theme]);
 
   const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
+    localStorage.setItem("agentlock-theme", newTheme);
+    window.dispatchEvent(new Event("agentlock-theme-change"));
   };
 
   return (

@@ -47,3 +47,16 @@ scripts/inspect_rejected.py
 datasets/normalized/
 datasets/validated/
 datasets/splits/
+
+# Local-only recovered materials pending provenance and data review.
+datasets/narrative/
+datasets/reports/
+datasets/raw/agent_security_analyzer.jsonl
+datasets/raw/agent_security_scenarios.jsonl
+datasets/raw/mcp_tool_security_instruct.jsonl
+
+# Local certificates, private keys, and database backups.
+*.pem
+*.key
+*.pfx
+*.pgdump

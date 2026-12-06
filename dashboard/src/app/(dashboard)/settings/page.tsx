@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Settings,
   ShieldCheck,
@@ -13,49 +13,62 @@ import {
   AlertTriangle,
   CheckCircle2,
   Radio,
+  Sun,
+  Moon,
 } from "lucide-react";
+import { api, ApiError } from "@/lib/api";
 import { useTheme } from "@/components/ThemeProvider";
+
+function readAlarmPreferences() {
+  const defaults = { enabled: true, url: "", volume: 90, message: "" };
+  if (typeof window === "undefined") return defaults;
+  try {
+    const stored = localStorage.getItem("agentlock-alarm-settings");
+    if (!stored) return defaults;
+    const preferences = JSON.parse(stored);
+    return {
+      enabled: typeof preferences.enabled === "boolean" ? preferences.enabled : defaults.enabled,
+      url: typeof preferences.url === "string" ? preferences.url : defaults.url,
+      volume: Number.isFinite(preferences.volume)
+        ? Math.max(0, Math.min(100, preferences.volume))
+        : defaults.volume,
+      message: "",
+    };
+  } catch {
+    return { ...defaults, message: "Could not load saved alarm preferences." };
+  }
+}
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
+  const [readiness, setReadiness] = useState<{ status: string; checks?: Record<string, boolean> }>();
+  useEffect(() => {
+    let active = true;
+    api.get<{ status: string; checks: Record<string, boolean> }>("/ready", 8500).then((result) => {
+      if (active) setReadiness(result);
+    }).catch((failure) => {
+      if (!active) return;
+      const body = failure instanceof ApiError ? failure.data : undefined;
+      if (body && typeof body === "object" && "checks" in body) {
+        setReadiness({ status: "degraded", checks: body.checks as Record<string, boolean> });
+      } else {
+        setReadiness({ status: "unavailable" });
+      }
+    });
+    return () => { active = false; };
+  }, []);
   const [mode, setMode] = useState("DEMO");
   const [approval, setApproval] = useState(true);
   const [notifications, setNotifications] = useState(true);
   const [threshold, setThreshold] = useState(75);
   const [saved, setSaved] = useState(false);
 
-  const [alarmEnabled, setAlarmEnabled] = useState(true);
-  const [alarmUrl, setAlarmUrl] = useState("");
-  const [alarmVolume, setAlarmVolume] = useState(90);
-  const [alarmMessage, setAlarmMessage] = useState("");
+  const [initialAlarm] = useState(readAlarmPreferences);
+  const [alarmEnabled, setAlarmEnabled] = useState(initialAlarm.enabled);
+  const [alarmUrl, setAlarmUrl] = useState(initialAlarm.url);
+  const [alarmVolume, setAlarmVolume] = useState(initialAlarm.volume);
+  const [alarmMessage, setAlarmMessage] = useState(initialAlarm.message);
   const [alarmSaved, setAlarmSaved] = useState(false);
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("agentlock-alarm-settings");
-
-      if (stored) {
-        const preferences = JSON.parse(stored);
-
-        if (typeof preferences.enabled === "boolean") {
-          setAlarmEnabled(preferences.enabled);
-        }
-
-        if (typeof preferences.url === "string") {
-          setAlarmUrl(preferences.url);
-        }
-
-        if (
-          typeof preferences.volume === "number" &&
-          Number.isFinite(preferences.volume)
-        ) {
-          setAlarmVolume(Math.max(0, Math.min(100, preferences.volume)));
-        }
-      }
-    } catch {
-      setAlarmMessage("Could not load saved alarm preferences.");
-    }
-  }, []);
 
   const sliderProgress = ((threshold - 50) / 50) * 100;
 
@@ -136,7 +149,7 @@ export default function SettingsPage() {
     "rounded-3xl border border-white/[0.13] bg-slate-950/25 backdrop-blur-[30px] backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_15px_40px_rgba(0,0,0,0.2)]";
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden px-5 py-7 text-slate-100 sm:px-8 lg:px-10">
+    <div className="dashboard-page dashboard-polish relative isolate overflow-hidden text-slate-100">
       {/* AMBIENT LIGHT */}
       <div className="pointer-events-none absolute -top-32 right-0 -z-10 h-96 w-96 rounded-full bg-sky-500/[0.10] blur-[120px]" />
       <div className="pointer-events-none absolute left-0 top-[45%] -z-10 h-80 w-80 rounded-full bg-violet-500/[0.08] blur-[120px]" />
@@ -154,8 +167,7 @@ export default function SettingsPage() {
           </h1>
 
           <p className="mt-2 max-w-xl text-sm text-slate-300">
-            Configure security policies, gateway preferences and system
-            behaviour.
+            View gateway readiness and configure browser preferences.
           </p>
         </div>
 
@@ -174,16 +186,16 @@ export default function SettingsPage() {
             <div className="rounded-xl border border-rose-300/15 bg-rose-400/[0.08] p-3 text-rose-300">
               <Server size={21} />
             </div>
-            <span className="rounded-full bg-rose-400/10 px-3 py-1 text-[9px] font-bold text-rose-300">
-              OFFLINE
+            <span className={`rounded-full px-3 py-1 text-xs font-medium ${readiness?.status === "ready" ? "bg-emerald-400/10 text-emerald-300" : "bg-amber-400/10 text-amber-300"}`}>
+              {readiness?.status ?? "checking"}
             </span>
           </div>
           <p className="mt-5 text-xs text-slate-300">Gateway Connection</p>
-          <p className="mt-1 text-xl font-bold text-rose-300">
-            NOT CONNECTED
+          <p className="mt-1 text-xl font-semibold">
+            {readiness?.status === "ready" ? "Ready" : readiness ? "Readiness check failed" : "Checking gateway"}
           </p>
           <p className="mt-2 text-[11px] text-slate-400">
-            Waiting for backend integration
+            {readiness?.checks ? Object.entries(readiness.checks).map(([name, ok]) => `${name}: ${ok ? "ready" : "unavailable"}`).join(" ? ") : "Dependency checks appear here when available."}
           </p>
         </div>
 
@@ -198,10 +210,10 @@ export default function SettingsPage() {
           </div>
           <p className="mt-5 text-xs text-slate-300">Security Interface</p>
           <p className="mt-1 text-xl font-bold text-sky-200">
-            DEMO READY
+            Policy enforced by gateway
           </p>
           <p className="mt-2 text-[11px] text-slate-400">
-            Frontend policy controls available
+            OPA and authorization rules are managed on the server.
           </p>
         </div>
 
@@ -215,7 +227,7 @@ export default function SettingsPage() {
             </span>
           </div>
           <p className="mt-5 text-xs text-slate-300">Configuration</p>
-          <p className="mt-1 text-xl font-bold">CUSTOM POLICY</p>
+          <p className="mt-1 text-xl font-bold">Browser preferences</p>
           <p className="mt-2 text-[11px] text-slate-400">
             Current browser session settings
           </p>
@@ -253,6 +265,7 @@ export default function SettingsPage() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <button
             type="button"
+            aria-label="Light theme"
             onClick={() => setTheme("light")}
             aria-pressed={theme === "light"}
             className="rounded-2xl border p-4 text-left transition"
@@ -264,19 +277,20 @@ export default function SettingsPage() {
               color: "var(--foreground)",
             }}
           >
-            <span className="block text-sm font-bold">☀ Light Theme</span>
+            <span className="flex items-center gap-2 text-sm font-semibold"><Sun size={16} aria-hidden="true" /> Light theme</span>
             <span className="mt-1 block text-xs" style={{ color: "var(--muted)" }}>
               Warm ivory, beige and Rosso accents.
             </span>
             {theme === "light" && (
               <span className="mt-3 block text-[10px] font-bold" style={{ color: "var(--accent)" }}>
-                ACTIVE THEME
+                Active theme
               </span>
             )}
           </button>
 
           <button
             type="button"
+            aria-label="Dark theme"
             onClick={() => setTheme("dark")}
             aria-pressed={theme === "dark"}
             className="rounded-2xl border p-4 text-left transition"
@@ -288,13 +302,13 @@ export default function SettingsPage() {
               color: "var(--foreground)",
             }}
           >
-            <span className="block text-sm font-bold">🌙 Dark Theme</span>
+            <span className="flex items-center gap-2 text-sm font-semibold"><Moon size={16} aria-hidden="true" /> Dark theme</span>
             <span className="mt-1 block text-xs" style={{ color: "var(--muted)" }}>
               Deep navy, charcoal and electric accents.
             </span>
             {theme === "dark" && (
               <span className="mt-3 block text-[10px] font-bold" style={{ color: "var(--accent)" }}>
-                ACTIVE THEME
+                Active theme
               </span>
             )}
           </button>
@@ -309,9 +323,9 @@ export default function SettingsPage() {
               <Server size={19} />
             </div>
             <div>
-              <h2 className="text-base font-bold">Gateway Configuration</h2>
+              <h2 className="text-base font-bold">Local policy preview</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Environment and connection preferences
+                Preview settings are local. This panel cannot change OPA, review requirements or risk thresholds.
               </p>
             </div>
           </div>
@@ -380,7 +394,7 @@ export default function SettingsPage() {
                 className="min-w-0 flex-1 bg-transparent text-xs text-slate-300 outline-none"
               />
               <span className="text-[9px] font-bold text-rose-300">
-                OFFLINE
+                {readiness?.status ?? "checking"}
               </span>
             </div>
 
@@ -612,7 +626,7 @@ export default function SettingsPage() {
         )}
 
         <p className="mt-5 border-t border-white/[0.08] pt-4 text-[10px] leading-5 text-slate-400">
-          Automatic playback: BLOCK and REVIEW decisions. ALLOW decisions remain silent.
+          Test sound plays this browser preference. Live decisions do not trigger automatic audio.
         </p>
       </section>
       {/* CONFIGURATION SUMMARY */}
@@ -660,13 +674,13 @@ export default function SettingsPage() {
             className="flex items-center gap-2 rounded-xl border border-sky-300/30 bg-sky-500/20 px-5 py-3 text-xs font-bold text-sky-100 shadow-lg shadow-sky-950/20 transition hover:bg-sky-500/30"
           >
             <Save size={15} />
-            Save Configuration
+            Mark preview reviewed
           </button>
 
           {saved && (
             <p className="flex items-center gap-2 text-xs text-emerald-300">
               <CheckCircle2 size={15} />
-              Configuration saved for this demo session.
+              Local preview reviewed. Gateway policy remains enforced by the server.
             </p>
           )}
         </div>
@@ -680,7 +694,7 @@ export default function SettingsPage() {
           FRONTEND ONLY · BACKEND INTEGRATION PENDING
         </span>
       </footer>
-    </main>
+    </div>
   );
 }
 

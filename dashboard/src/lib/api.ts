@@ -16,19 +16,17 @@ async function request<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  if (!API_BASE_URL) {
-    throw new Error(
-      "Backend URL is not configured. Set NEXT_PUBLIC_AGENTLOCK_API_URL."
-    );
-  }
-
   try {
     const response = await fetch(
-      `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`,
+      `${API_BASE_URL ?? ""}${path.startsWith("/") ? path : `/${path}`}`,
       {
         ...options,
+        credentials: "include",
+        redirect: "error",
+        signal: options.signal ?? AbortSignal.timeout(10_000),
         headers: {
           ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.method === "POST" ? { "X-AgentLock-Request": "1" } : {}),
           ...options.headers,
         },
         cache: "no-store",
@@ -74,16 +72,18 @@ async function request<T>(
 }
 
 export const api = {
-  get<T>(path: string): Promise<T> {
-    return request<T>(path, { method: "GET" });
+  get<T>(path: string, timeoutMs?: number): Promise<T> {
+    return request<T>(path, { method: "GET", signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined });
   },
 
   post<TResponse, TBody = unknown>(
     path: string,
-    body?: TBody
+    body?: TBody,
+    timeoutMs?: number
   ): Promise<TResponse> {
     return request<TResponse>(path, {
       method: "POST",
+      ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}),
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
   },

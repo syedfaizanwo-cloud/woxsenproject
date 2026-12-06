@@ -1,0 +1,61 @@
+"""Opt-in second opinions over redacted enterprise evidence, outside enforcement."""
+import asyncio
+import json
+import os
+from time import perf_counter
+from typing import Literal
+
+from pydantic import Field
+
+from schemas.threat import Category, StrictModel
+from services.adaption_runtime import MODEL, Provider, function_calls
+
+INSTRUCTIONS = {
+    "sentinel": "Classify the strongest threat indicated by these machine-generated observations. Submit category, assessment and confidence using the response schema.",
+    "analyzer": "Independently assess whether the machine-generated observations support a threat or leave uncertainty. Submit category, assessment and confidence using the response schema.",
+}
+
+
+class Advisory(StrictModel):
+    category: Category
+    assessment: Literal["clear", "suspicious", "uncertain"]
+    confidence: float = Field(ge=0, le=1)
+
+
+def enabled():
+    return os.getenv("AGENTLOCK_AI_ADVISORY", "").lower() == "true"
+
+
+async def assess(tool):
+    # No raw arguments, messages, identifiers, dataset rows, or model outputs cross this boundary.
+    signal_codes = [
+        code for stage in tool.get("stages", []) if stage["stage"] == "sentinel"
+        for code in stage["evidence"] if ":" in code
+    ]
+    payload = json.dumps({"tool": tool["tool"], "observations": signal_codes[:16],
+                          "operation_authorized": tool.get("verification") not in {"denied", "error", None}})
+    envelope = {"type": "function", "name": "submit_assessment", "strict": True,
+                "description": "Return the advisory classification. This has no handler or side effects.",
+                "parameters": Advisory.model_json_schema()}
+    async def run(context):
+        started = perf_counter()
+        try:
+            async with asyncio.timeout(12), Provider() as provider:
+                reply = await provider.client.responses.create(
+                    model=MODEL, instructions=INSTRUCTIONS[context],
+                    input=[{"role": "user", "content": payload}], tools=[envelope],
+                    tool_choice={"type": "function", "name": "submit_assessment"},
+                    max_output_tokens=1024, temperature=0, store=False,
+                    agentic_memory=False, self_improvement=False,
+                )
+                if reply.status != "completed":
+                    raise ValueError("Incomplete advisory.")
+                calls = function_calls(reply)
+                if len(calls) != 1 or calls[0].name != envelope["name"]:
+                    raise ValueError("Missing or ambiguous advisory.")
+                output = Advisory.model_validate(calls[0].arguments()).model_dump(mode="json")
+        except Exception:
+            return {"context": context, "status": "unavailable", "latency_ms": round((perf_counter() - started) * 1000, 2)}
+        return {"context": context, "status": "recorded", **output,
+                "latency_ms": round((perf_counter() - started) * 1000, 2)}
+    return await asyncio.gather(*(run(context) for context in INSTRUCTIONS))

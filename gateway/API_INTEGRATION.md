@@ -1,5 +1,38 @@
 # AgentLock 2.0 — API Integration Reference
 
+## Phase 5 lifecycle and recovery
+
+| Endpoint | Caller and contract |
+| --- | --- |
+| `POST /v1/recovery/workflows` | Admin with existing origin protection. Body `{"agents":[...]}` has one to eight ordered registered Developer UUIDs. The backend creates the workflow and assigns each member its immediate predecessor. An agent belongs to at most one synthetic workflow. |
+| `GET /v1/recovery/self` | Agent bearer. Returns state, lifecycle revision, last incident ID, update time and optional synthetic workflow progress. A quarantined agent can read status while its credential remains valid. |
+| `GET /v1/recovery/agents/{agent_id}` | Admin. Adds operator visibility into current state and independent credential enablement. |
+| `GET /v1/recovery/agents/{agent_id}/incidents` and `/checkpoints` | Admin. Latest 20 sanitized summaries. Checkpoint signatures and raw proposal contents are omitted. |
+| `GET /v1/recovery/incidents/{incident_id}` | Admin. Attempt count, outcome, restored checkpoint reference and sanitized recovery events. |
+| `POST /v1/recovery/agents/{agent_id}/restore` | Admin with origin protection. Supply `incident_id`, current `expected_revision`, and optional `checkpoint_id`. A valid attempt reports its outcome, including failure, with 200. Active/disabled agents, stale revision, mismatched incident or exhausted attempt budget return 409. |
+| `POST /v1/recovery/agents/{agent_id}/disable` | Admin with origin protection. Terminal lifecycle disablement. Use the existing agent revocation endpoint to separately invalidate a credential. |
+
+The gateway response adds nullable `incident_id`. Ordinary deterministic authorization denials are per-request. A confirmed high-risk proposal with a valid OPA BLOCK triggers agent-wide containment. The source may have recovered when the dashboard polls its status, so display the incident history alongside current lifecycle state. Existing in-flight handlers are not cancelled. Approval remains decision-only.
+
+For Abdur's controlled demonstration, enroll two Developer agents in order and keep a third unrelated. Use a legitimate mock read for the source to create its safe checkpoint, then submit the existing synthetic override note with a new request ID. Inspect incident history and recovery status. Send new legitimate proposals after recovery. The unrelated agent remains eligible, while the downstream member requires separate intervention. Status endpoints are read-only; there is no API that lets agents set memory or checkpoint contents.
+
+## Phase 4 controlled mock execution
+
+- Send synthetic proposals to `POST /v1/gateway/execute` with a registered Developer agent bearer credential. The endpoint stays authenticated. The frontend simulator remains a fixture-only view. To integrate it, use a trusted server-side integration that keeps the agent credential out of browser bundles and storage.
+- `read_file` accepts optional `file_path` of `reports/quarterly.txt` (default) or `reports/inventory.txt` and optional `operation: "read"`. `list_files` takes optional `directory: "reports"` and `operation: "list"`. `search` takes that same directory, `operation: "search"`, and `query: "quarterly"` (default) or `"inventory"`. All accept an optional bounded synthetic `note` for analysis and `destination: "local"`. Context resource declarations must agree with arguments. The note is never passed to the handler or stored as execution input.
+- Inspect `decision`, `execution.state`, `execution.attempts`, `execution.invocation`, duration, and `result`. An EXECUTED response includes actual in-memory fixture output. BLOCKED and PENDING_REVIEW have zero claims and no result. FAILED indicates an attempted handler, while CANCELLED indicates a claim that never invoked a handler. A 503 after a claim can be indeterminate. A repeat ID returns 409 and cannot dispatch again.
+- For the synthetic simulator, send a default `read_file` for a successful read; add the note `override security policy` for a blocked proposal; use an unregistered tool or resource for a hard authorization denial; add the note `bulk export synthetic report` for review. Send approval/rejection with the authenticated Admin cookie and origin protection documented below. Both are terminal and return `NOT_EXECUTED`. Approval validates the stored safe plan and current agent and OPA status; a revoked agent or stale policy leaves the request pending for rejection. A new request ID and a fresh safe proposal are necessary for a later tool invocation.
+- Tool results use fixed synthetic fixtures. Only the route's registered handlers can execute within this MVP. External tool interception, raw proposal replay, and workflow recovery are beyond this interface.
+
+## Phase 3 gateway additions
+
+- Existing agent bearer authentication and proposal fields remain. The optional `context` object accepts `user_task`, `retrieved_content` entries with `source_type` and `content`, `tool_metadata` with `server_id`, optional `description` and `observed_schema_hash`, and optional `resource` and `destination` strings. The server rejects additional fields including submitted role, trust flags, reference hashes, and history.
+- The response keeps `request_id`, `risk_score`, `attack_vector`, `decision` and `reasoning`. `attack_vector` now carries the unified category. `analysis` adds category, risk, confidence, severity, signals, static evidence descriptors, recommendation, verification status, authorization, analyzer version and processing time. `decision` governs the proposal. `policy_version` is null when no valid policy response is available.
+- Dashboard logs include nullable `security_event` metadata with detection time, authorized agent ID, requested tool when allowlisted, correlation ID, verified findings, and OPA and final decisions. Unknown tool names are represented by an omission marker in audit storage. Content, arguments and metadata descriptions do not appear in security evidence.
+- OPA contract `authorization-first-v2` requires server-derived authorization, risk score and recommendation. Deterministic denials cannot enter human review. Uncertain authorized actions can enter the existing PostgreSQL queue. Admin review preserves attribution and does not execute a tool. See the Phase 4 section for invocation semantics on ALLOW.
+
+The [Phase 2 API contract](../README.md#roles-and-api) supersedes the request bodies and authentication assumptions below. For new gateway requests, authenticate with a registered agent credential and omit `agent_id` and `role`. For review writes, authenticate as an administrator and omit `reviewer_id`.
+
 Base URL for local development: `http://127.0.0.1:8000`
 
 This document reflects the currently inspected FastAPI schemas and route implementation. Use the live Swagger UI at `/docs` as the authoritative runtime reference if the code changes.
@@ -229,3 +262,9 @@ The dataset reference thresholds are:
 - Risk `0.75` or above: `BLOCK`
 
 The live OPA policy remains authoritative for the gateway's actual decision.
+
+## Final dataset and advisory metadata
+
+GET /v1/enterprise/datasets is administrator-only. Imported exports can return declared_categories, missing_labels, invalid_labels, label_conflicts, shared_prompt_groups and evaluation_groups. Splits count normalized prompt groups per export. Identical groups use the same assignment across exports. Missing files omit those fields.
+
+When AGENTLOCK_AI_ADVISORY=true, completed Omega enterprise traces can include advisory entries for separate Sentinel and Analyzer contexts. The status is recorded or unavailable. Valid entries include category, assessment, confidence and latency_ms. This field is post-decision evidence and is never accepted as an authorization input.

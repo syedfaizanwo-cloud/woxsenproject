@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ShieldCheck,
@@ -13,17 +12,16 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import Loader from "@/components/ui/loader";
+import { login } from "@/lib/session";
 
 export default function LoginPage() {
-  const router = useRouter();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  function handleLogin(e: React.FormEvent<HTMLFormElement>) {
+  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
 
@@ -34,11 +32,14 @@ export default function LoginPage() {
 
     setLoading(true);
 
-    sessionStorage.setItem("agentlock-demo-auth", "true");
-
-    setTimeout(() => {
-      router.push("/overview");
-    }, 3000);
+    try {
+      await login(email.trim(), password);
+      setPassword("");
+      window.location.replace("/overview");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to sign in.");
+      setLoading(false);
+    }
   }
 
   return (
@@ -51,7 +52,7 @@ export default function LoginPage() {
           exit={{ opacity: 0 }}
         >
           <Loader
-            title="ACCESS GRANTED"
+            title="SIGNING IN"
             subtitle="Establishing your secure AgentLock session..."
           />
         </motion.div>
@@ -119,7 +120,7 @@ export default function LoginPage() {
                     <input
                       type="email"
                       autoComplete="email"
-                      placeholder="admin@agentlock.ai"
+                      placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="h-12 w-full bg-transparent px-3 text-sm text-white outline-none placeholder:text-slate-600"

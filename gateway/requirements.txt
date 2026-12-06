@@ -7,3 +7,6 @@ httpx
 pydantic
 pydantic-settings
 python-dotenv
+argon2-cffi==25.1.0
+PyJWT==2.15.1
+adaption==0.20.0

@@ -30,6 +30,9 @@ class AuditLog(Base):
 
     decision = Column(String(20), nullable=False)
     reasoning = Column(Text)
+    security_event = Column(JSONB(none_as_null=True), nullable=True)
+    execution = Column(JSONB(none_as_null=True), nullable=True)
+    execution_plan = Column(JSONB(none_as_null=True), nullable=True)
 
     created_at = Column(
         DateTime(timezone=True),

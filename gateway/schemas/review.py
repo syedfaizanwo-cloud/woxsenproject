@@ -1,11 +1,8 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ReviewRequest(BaseModel):
-    reviewer_id: str = Field(
-        min_length=1,
-        max_length=100,
-    )
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     reason: str = Field(
         min_length=3,
