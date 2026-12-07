@@ -1,5 +1,5 @@
-import LiveOperations from "@/components/LiveOperations";
+import DashboardPage from "./client-page";
 
 export default function Page() {
-  return <LiveOperations page="agents" />;
+  return <><div className="editorial-page"><DashboardPage /></div></>;
 }

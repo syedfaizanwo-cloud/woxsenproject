@@ -48,7 +48,7 @@ export default function DashboardLayout({
   return (
     <Suspense fallback={<p role="status" className="p-8 text-sm text-slate-300">Verifying session…</p>}>
       <VerifiedDashboard>
-        <div className="dashboard-shell flex min-h-screen">
+        <div className="dashboard-shell flex min-h-screen" data-skin="editorial">
           <Sidebar />
           <main className="dashboard-content min-w-0 flex-1">{children}</main>
         </div>

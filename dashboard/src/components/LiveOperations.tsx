@@ -79,7 +79,7 @@ function OverviewCards() {
 type Agent = { id: string; name: string; role: string; state: string; credential_enabled: boolean; updated_at: string; workflow_id?: string; upstream_id?: string; progress?: number; incident_id?: string };
 type Timeline = { incidents: { id: string; agent_id: string; origin_agent_id: string; category: string; opened_at: string; resolved_at?: string; outcome: string; checkpoint_id?: string }[];
   recovery_events: { incident_id: string; status: string; timestamp: string; duration_ms?: number }[] };
-function Incidents() {
+export function Incidents() {
   const live = useLive<Timeline>("/v1/dashboard/incidents");
   return <section className={panel}><h2 className="mb-3 font-semibold">Incident timeline</h2>
     <Data value={live}>{data => <>
@@ -193,11 +193,16 @@ function Review() {
         )}</div>,
       ])} />
     </div>}</Data>
-  </section><section className={panel}><h2 className="mb-3 font-semibold">Review history · latest 100 gateway events</h2>
+  </section></>;
+}
+
+export function ReviewHistory() {
+  const history = useLive<{ logs: Log[] }>("/v1/dashboard/logs?limit=100");
+  return <section className={panel}><h2 className="mb-3 font-semibold">Review history ? latest 100 gateway events</h2>
     <Data value={history}>{data => <Grid columns={["Request", "Agent", "Review", "Execution"]} rows={data.logs
       .filter(row => ["APPROVED", "REJECTED"].includes(row.review_status ?? ""))
-      .map(row => [short(row.request_id), short(row.agent_id), row.review_status, row.execution?.invocation ?? "—"])} />}</Data>
-  </section></>;
+      .map(row => [short(row.request_id), short(row.agent_id), row.review_status, row.execution?.invocation ?? "?"])} />}</Data>
+  </section>;
 }
 
 type Evaluation = { records: number; decision_agreement: number; precision: number | null; recall: number | null; f1: number | null; false_positive_rate: number | null; false_negative_rate: number | null };

@@ -34,3 +34,12 @@ The recorded live trial set covers normal finance, memory poisoning, authorized 
 | Full native fullscreen, exhaustive UI interaction and accessibility audit | SKIPPED WITH REASON | The isolated Edge harness verified representative controls and fullscreen fallback. It does not cover every control or native fullscreen. |
 
 The local screenshot set contains 11 PNGs in the ignored master-screenshots directory, including landing, desktop Overview and all nine mobile dashboard views. The same PostgreSQL, Redis and OPA remained available to both existing demos.
+
+## Acceptance closure run
+
+- PASS: 69 backend tests, no failures or skips, in 108.629 seconds. Strict OPA passed.
+- PASS: Lint with 22 existing warnings, TypeScript and production build.
+- PASS: One complete isolated Chromium Edge navigation and workflow test. It exercised nine routes, 390 px bounds, approval persistence and absence of tool invocation for review, protected recovery and resumption, light and dark themes, and logout.
+- FAIL: Two earlier browser harness attempts stopped at login and a case-sensitive heading assertion. The final harness passed.
+- PASS: Both existing local HTTPS readiness endpoints.
+- VERIFIED RECORDED: The fallback benchmark loads and contains the earlier three live paired comparisons. Full narrated timing and independent testing were not repeated.

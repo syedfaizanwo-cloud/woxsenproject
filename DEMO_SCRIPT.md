@@ -14,3 +14,7 @@ If the provider is unavailable or proposes a different action, describe what hap
 ## Rehearsal timing
 
 The latest live API core sequence took 67.584 seconds across normal finance, memory poisoning and authorized resumption. This measures backend paired-run wall time only. The five-minute slide and browser narration schedule was not timed end to end.
+
+## Acceptance closure rehearsal
+
+The protected workflow was run from the authenticated Simulator. It surfaced checkpoint restoration and resumed execution. The recorded fallback was parsed and verified to include normal finance, blocked memory modification, restoration and resumption. Label it as an earlier live API recording when presenting. The five-minute schedule remains a runbook target.

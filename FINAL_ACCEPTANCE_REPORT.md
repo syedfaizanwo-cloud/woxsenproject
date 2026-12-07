@@ -1,4 +1,4 @@
-﻿# AgentLock 2.0 final acceptance
+# AgentLock 2.0 final acceptance
 
 **Ready for a local hackathon demonstration. Release-candidate status retained.** Full Shahid dashboard reconciliation and independent validation remain open. Use the recorded fallback when live Adaption is throttled.
 
@@ -26,3 +26,13 @@ Both [main demo](https://localhost:3443/overview) and [isolated environment](htt
 - [Fifteen-slide speaking notes](HACKATHON_PRESENTATION_CONTENT.md), [judge Q&A](JUDGE_QUESTIONS_AND_ANSWERS.md), and [known limitations](KNOWN_LIMITATIONS.md)
 
 The branch remains feature/agentlock-submission. Its verified remote head identifies the release candidate.
+
+## Acceptance closure evidence
+
+Shahid's branch advanced to d895486. The six live dashboard layouts and scoped editorial styling are integrated. The verified Arena, architecture, Simulator and Settings remain on their existing implementations. No backend or policy source changed. Abdur's independent validation branch and signed findings are still unavailable, and Shahid's acceptance has not been received.
+
+The full backend suite passed 69 tests in 108.629 seconds. Strict OPA, TypeScript and production build passed. Frontend lint reported 22 existing warnings and no errors. The isolated authenticated Edge run verified all nine routes, mobile widths, theme changes, logout, approval persistence with no invocation, and the protected checkpoint recovery and resumption workflow. A first harness attempt stopped at login while its fixture and browser used different event loops. The final harness used the same HTTPS service for both. A second attempt reached the app but failed on exact-case heading matching. The adjusted harness passed.
+
+The five-minute guide was checked against the current screens. The existing recorded JSON fallback parsed and contains the earlier authorized, blocked, restoration and resumption evidence. This pass rehearsed the protected workflow in-browser. It did not repeat the earlier three live Adaption pairs or time a full narrated presentation.
+
+Local judging remains ready. The release remains a candidate while teammate sign-off and independent findings are pending.

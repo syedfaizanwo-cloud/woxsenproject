@@ -48,3 +48,9 @@ The remote static metrics, sample review payloads and timed attack stage outcome
 ## Latest integration pass
 
 Fetched Shahid's feature/frontend-backend-integration at 5e15734. Integrated his public landing and demo guide with the Arena route and existing login. Kept the submission's server-side session verification, same-origin API client, live architecture and distinct Simulator and Arena. Shahid's broader dashboard page replacements overlap with the live components. This pass preserves the verified dashboard implementations and leaves full visual reconciliation and teammate sign-off open.
+
+## Acceptance closure
+
+Shahid's live integration commit d895486 now supplies the Overview statistics and charts, Agents, Monitoring, Threat Intelligence, Human Review and Reports views. Its editorial palette is scoped to those views and the navigation shell. The existing session guard, API client, interactive architecture, execution evidence, recorded evaluations, review history, Arena, settings and recovery simulator remain in place. Live cards and monitoring refresh from authenticated gateway responses. Removed inherited fixture-only tooltip language.
+
+The separate offline design branch at 739cb61 uses deterministic sample telemetry. Those fixtures were excluded from live pages. Independent teammate sign-off is still pending.

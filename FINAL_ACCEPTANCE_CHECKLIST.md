@@ -2,7 +2,7 @@
 
 | Gate | Status | Evidence or blocker |
 | --- | --- | --- |
-| 1 Latest Shahid frontend | BLOCKED | Landing integrated from 5e15734. Full dashboard design reconciliation and teammate acceptance remain open. |
+| 1 Latest Shahid frontend | BLOCKED | Landing and six live dashboard layouts integrated from d895486. Shahid's direct sign-off is pending. |
 | 2 Backend regression | PASS | See the integration test report for the final run and the earlier failed assertion. |
 | 3 Strict OPA | PASS | Strict check passed against the locally mounted policy. Repo Rego unchanged. |
 | 4 Frontend build | PASS | Locked install, TypeScript and build completed. Lint had 22 warnings and zero errors. |
