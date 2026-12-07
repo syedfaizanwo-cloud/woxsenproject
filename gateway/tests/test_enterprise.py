@@ -67,6 +67,40 @@ class ProviderTests(unittest.TestCase):
         self.assertNotIn("do-not-send", str(create.await_args_list))
         self.assertTrue(all([tool["name"] for tool in call.kwargs["tools"]] == ["submit_assessment"] for call in create.await_args_list))
 
+    def test_opa_read_retries_transport_and_still_requires_current_policy(self):
+        import httpx
+        from services.opa_client import evaluate_policy
+
+        for payload, expected in [
+            ({"result": {"version": "authorization-first-v2", "decision": "ALLOW"}}, "ALLOW"),
+            ({"result": {"version": "stale", "decision": "ALLOW"}}, None),
+        ]:
+            client = Obj(post=AsyncMock(side_effect=[
+                httpx.ReadTimeout("fixture"),
+                httpx.Response(200, json=payload, request=httpx.Request("POST", "http://localhost")),
+            ]))
+            if expected:
+                self.assertEqual(asyncio.run(evaluate_policy({}, client)), expected)
+            else:
+                with self.assertRaises(ValueError):
+                    asyncio.run(evaluate_policy({}, client))
+            self.assertEqual(client.post.await_count, 2)
+
+    def test_provider_rate_limit_does_not_retry_inference_or_dispatch(self):
+        import httpx
+        from adaption import APIStatusError
+        from services.adaption_runtime import Provider
+
+        response = httpx.Response(429, headers={"Retry-After": "30"},
+                                  request=httpx.Request("POST", "https://provider.example.test"))
+        create = AsyncMock(side_effect=APIStatusError("fixture", response=response, body=None))
+        provider = Provider(client=Obj(responses=Obj(create=create)))
+        dispatch = AsyncMock()
+        with self.assertRaisesRegex(ProviderFailure, "HTTP 429.*30 seconds"):
+            asyncio.run(run_loop(provider, "fixture", [], dispatch, {"inferences": [], "tools": []}))
+        create.assert_awaited_once()
+        dispatch.assert_not_awaited()
+
     def test_provider_failure_is_not_substituted(self):
         provider = Obj(create=AsyncMock(side_effect=ProviderFailure("upstream unavailable")))
         dispatch = AsyncMock()

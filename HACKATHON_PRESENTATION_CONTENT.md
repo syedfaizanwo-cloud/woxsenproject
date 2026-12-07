@@ -1,18 +1,61 @@
 ﻿# Hackathon presentation
 
-1. **Problem.** Model-generated tool calls turn prompt or document manipulation into state-changing operations.
-2. **Security challenge.** Identity, tool access, intent and resource boundaries must be enforced independently of model instructions.
-3. **Solution.** Put a zero-trust gateway between Omega and the registered tools.
-4. **Architecture.** Use the diagram in [Project architecture](PROJECT_ARCHITECTURE.md).
-5. **Alpha and Omega.** Use the same qwen3.5-397b model and equivalent isolated synthetic state. Omega adds the security gateway.
-6. **Five components.** Explain Sentinel detection, Analyzer verification, Policy Guardian, Containment and Recovery.
-7. **Adaption.** Show live model calls and separate optional Sentinel and Analyzer advisory contexts.
-8. **Datasets.** Five exports, 5,000 validated rows and 40 curated local references spanning eight concepts. No model training occurred.
-9. **Prevention.** Open the blocked tool evidence and verify the invocation status and sandbox outcome.
-10. **Recovery.** Show isolation, checkpoint integrity and a new legitimate request after restoration.
-11. **Human review.** An administrator records a decision with attribution. Approval does not invoke the tool.
-12. **Stack.** See [Technology stack](TECHNOLOGY_STACK.md).
-13. **Results.** Use [the measured benchmark](PERFORMANCE_BENCHMARK.json), with one live pair per scenario and no independent claim.
-14. **Applications.** Candidate use cases include synthetic analogues for finance controls, support email and record management.
-15. **Limitations.** Controlled mock tools, limited evaluation sample, provider variability and incomplete independent validation.
-16. **Future scope.** Add scoped connectors, authorization-aware workflow orchestration and independent evaluations after the hackathon.
+### Slide 1 — AgentLock 2.0
+
+Introduce the team and explain that the prototype protects tool-using agents.
+
+### Slide 2 — The security problem
+
+Show how untrusted text can influence a tool proposal that could change state.
+
+### Slide 3 — Proposed solution
+
+Explain why authorization sits outside the model and before execution.
+
+### Slide 4 — System architecture
+
+Trace the arrows from shared inference to separate sandboxes in PROJECT_ARCHITECTURE.md.
+
+### Slide 5 — Alpha versus Omega
+
+Point out the equivalent synthetic setup and the additional Omega controls.
+
+### Slide 6 — Five security components
+
+Explain the roles of Sentinel, Analyzer, Policy Guardian, Containment and Recovery.
+
+### Slide 7 — Adaption and datasets
+
+Show five imports and 40 reference cards. Explain that no model training occurred.
+
+### Slide 8 — Live prevention
+
+Inspect an actual policy decision and the recorded invocation field.
+
+### Slide 9 — Containment and resumption
+
+Show isolation, verified restoration and an authorized new request if observed.
+
+### Slide 10 — Human review
+
+Show reviewer attribution and decision-only approval.
+
+### Slide 11 — Technology stack
+
+Explain FastAPI, PostgreSQL, Redis, OPA, Next.js and Adaption responsibilities.
+
+### Slide 12 — Measured evaluation
+
+Report seven blocked proposals across eight live pairs and zero forbidden invocations in those observed cases.
+
+### Slide 13 — Enterprise applications
+
+Discuss potential finance, support and records workflows using the corresponding fictional fixtures.
+
+### Slide 14 — Limits and next work
+
+Cover independent review, provider quota, live scenario variability and production connector validation.
+
+### Slide 15 — Conclusion
+
+Restate the boundary between advisory inference and authoritative execution and invite inspection of the evidence.

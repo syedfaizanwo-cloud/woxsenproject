@@ -177,9 +177,11 @@ if os.getenv("AGENTLOCK_RUN_DB_TESTS") == "1":
             request_id = str(uuid4())
             with observed_registry() as counts:
                 with ThreadPoolExecutor(max_workers=6) as pool:
-                    codes = list(pool.map(lambda _: self.execute(credential, request_id=request_id).status_code, range(6)))
+                    responses = list(pool.map(lambda _: self.execute(credential, request_id=request_id), range(6)))
+                codes = [response.status_code for response in responses]
                 self.assertEqual(Counter(codes), {200: 1, 409: 5})
-                self.assertEqual(counts["read_file"], 1)
+                settled = next(response.json() for response in responses if response.status_code == 200)
+                self.assertEqual(counts["read_file"], 1, (settled["decision"], settled["execution"], settled["reasoning"]))
                 self.assertEqual(self.client.post("/v1/tools/read_file", json={}).status_code, 404)
                 self.assertEqual(self.client.post("/v1/gateway/execute", json=self.proposal()).status_code, 401)
                 self.assertEqual(counts["read_file"], 1)

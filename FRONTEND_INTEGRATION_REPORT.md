@@ -44,3 +44,7 @@ The remote static metrics, sample review payloads and timed attack stage outcome
 - Settings policy preview and manual alarm playback are local browser features. Automatic alarm delivery and a backend policy editing API remain outside the current implementation.
 - The dataset blocks continue to show NOT IMPORTED for the five named exports until those files are added locally. Existing datasets and evaluation artifacts remain available.
 - Live progress remains tied to the serving gateway process, and company-tool actions remain confined to synthetic sandboxes.
+
+## Latest integration pass
+
+Fetched Shahid's feature/frontend-backend-integration at 5e15734. Integrated his public landing and demo guide with the Arena route and existing login. Kept the submission's server-side session verification, same-origin API client, live architecture and distinct Simulator and Arena. Shahid's broader dashboard page replacements overlap with the live components. This pass preserves the verified dashboard implementations and leaves full visual reconciliation and teammate sign-off open.

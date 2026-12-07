@@ -19,7 +19,12 @@ async def evaluate_policy(policy_input: dict, client: httpx.AsyncClient | None =
     route = "enterprise_evaluation" if enterprise else "evaluation"
     version = ENTERPRISE_POLICY_VERSION if enterprise else POLICY_VERSION
     endpoint = f"{OPA_URL.rstrip('/')}/v1/data/agentlock/{route}"
-    response = await client.post(endpoint, json={"input": policy_input})
+    try:
+        response = await client.post(endpoint, json={"input": policy_input})
+    except (httpx.TimeoutException, httpx.NetworkError):
+        # Policy evaluation is read-only. Retry the same input once. The
+        # response still has to satisfy the current versioned contract.
+        response = await client.post(endpoint, json={"input": policy_input})
     response.raise_for_status()
 
     result = response.json().get("result")

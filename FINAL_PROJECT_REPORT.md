@@ -115,3 +115,7 @@ To reproduce locally, place the exact filenames in gateway/datasets/raw and run 
 ## Phase 21 stabilization and freeze
 
 See [Phase 21 report](PHASE_21_REPORT.md) for Windows startup, dataset and provider readiness, measured advisory latency, live demonstration checks and failure verification. The existing frontend and API contracts were preserved. Backend feature development is frozen after this release.
+
+## Final master completion pass
+
+Shahid's public landing and demo guide are integrated from 5e15734. See the [candidate acceptance](FINAL_ACCEPTANCE_REPORT.md), [integration inventory](FINAL_INTEGRATION_INVENTORY.md), [security evidence](SECURITY_EVALUATION_REPORT.md), and [known limitations](KNOWN_LIMITATIONS.md). The branch remains a release candidate pending independent validation, complete visual integration and remote authentication from Shahid's machine.

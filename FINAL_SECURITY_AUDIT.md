@@ -14,3 +14,9 @@ Scope covers the local release candidate and the controlled synthetic tool regis
 | Credentials and exposure | Backend-only provider key, exact origins, private dependency bindings and loopback demos. LAN access is outside this audit. |
 
 Residual risks include model variability and throttling, incomplete independent dataset labels, no crash-time replay guarantees, absent external connector enforcement, and outstanding team acceptance. Keep the reference and sandbox scope controlled.
+
+## Latest reliability investigation
+
+The intermittent duplicate-request test reproduced a fail-closed OPA availability or contract failure before durable execution. The settled response was BLOCKED with zero attempts and no invocation. The other five requests returned 409. The specific underlying transport or response error remains unconfirmed. The gateway now retries only read-only OPA evaluation once on a timeout or network error. The retry still requires a current version and valid decision.
+
+Provider HTTP 429 now returns bounded guidance derived from a numeric Retry-After when supplied, ends the inference request immediately, and does not replay handlers or whole runs.

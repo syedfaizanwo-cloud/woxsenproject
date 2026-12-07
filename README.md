@@ -114,3 +114,7 @@ After setup and migrations, run from gateway: python -m scripts.start_demo --loc
 ## Submission release candidate
 
 See [Final acceptance](FINAL_ACCEPTANCE_REPORT.md) and [the startup guide](DEMO_STARTUP_GUIDE.md) for current evidence and Windows commands. The candidate uses the previously integrated Shahid design and live API contract. Faizan owns backend and AI security, Shahid owns the frontend, and Abdur owns attack simulation and independent security testing. Later teammate deliverables are still pending. The synthetic demo is limited to scoped mock tool handlers, and optional Adaption advisories cannot authorize a denied action. Raw exports remain local. No model training has occurred.
+
+## Public walkthrough
+
+Open the landing page at /landing for Shahid's project walkthrough. The login stays at /. See [known limitations](KNOWN_LIMITATIONS.md) and [release integration inventory](FINAL_INTEGRATION_INVENTORY.md).

@@ -11,3 +11,7 @@
 | Browser build stale | Start from the intended checkout. Install locked dependencies and build there. |
 
 See [the startup guide](DEMO_STARTUP_GUIDE.md) for commands.
+
+### Provider cooldown
+
+For HTTP 429, show the returned cooldown guidance and switch to the labeled recorded evidence. Wait before starting a new comparison. Inspect persisted run history and sandbox state before any new operation.

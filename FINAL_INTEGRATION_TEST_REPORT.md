@@ -16,3 +16,21 @@ Candidate based on `f538daa` and the previously integrated frontend. Tests used 
 Backend tests cover session refresh and replay, authorization, PostgreSQL review persistence, credential revocation, Redis unavailability, OPA connection failure, DB write failure, provider timeout or invalid responses, duplicated requests and interrupted execution or recovery checks. Dependency failure tests use isolated faults within the harness. The existing demo services were kept online.
 
 The recorded live trial set covers normal finance, memory poisoning, authorized resumption, financial manipulation, sensitive leakage, direct instruction manipulation, database deletion and privilege abuse. Live outcomes are conditional on the proposals received, with one pair per scenario. Detailed timings and sanitized evidence are in [the benchmark](PERFORMANCE_BENCHMARK.json).
+
+## Latest candidate verification
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Full backend | PASS | 69 passed, zero failed or skipped in 116.140 seconds. |
+| Earlier regression | FAIL | 67 of 68 passed. The concurrency assertion observed policy evaluation failure and zero calls. |
+| Six-way repeated duplicate submissions | PASS | 20 of 20 rounds in 44.725 seconds after the read-only retry change. Each round used a fresh request ID shared by six calls and produced one 200, five 409s and one handler invocation. |
+| Earlier stress | FAIL | Initial 20-round attempt had 12 passes, one fail-closed zero-invocation round and seven fixture login throttles. With one session, 19 of 20 passed before the retry change. The failed round returned BLOCKED before invoking a handler. |
+| Provider handling | PASS | Mock 429 honored the numeric Retry-After in guidance without a second call or mutation dispatch. Existing invalid output and timeout tests passed. |
+| OPA checks | PASS | Strict local validation and regression coverage. Retry on transient read errors keeps the policy version check. |
+| Frontend | PASS | Clean locked install, TypeScript, lint with 22 warnings and no errors, and production build including /landing. |
+| Browser | PASS | Landing, admin login, nine dashboard routes, 390 px no-overflow checks, dark and light preferences, dataset inspector, fullscreen fallback and logout. Initial run overlapped the build and failed to find the landing page. A later run reached all assertions and timed out during browser cleanup. Final run passed. |
+| Live rehearsal | PASS | Three authenticated API pairs before the OPA retry edit, with memory restoration and authorized resumption. Six operational agent runs completed. |
+| Independent validation and private remote login | BLOCKED | No signed validation or Shahid device confirmation. |
+| Full native fullscreen, exhaustive UI interaction and accessibility audit | SKIPPED WITH REASON | The isolated Edge harness verified representative controls and fullscreen fallback. It does not cover every control or native fullscreen. |
+
+The local screenshot set contains 11 PNGs in the ignored master-screenshots directory, including landing, desktop Overview and all nine mobile dashboard views. The same PostgreSQL, Redis and OPA remained available to both existing demos.

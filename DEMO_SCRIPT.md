@@ -10,3 +10,7 @@
 | 4:15–5:00 | Inspect a dataset block and distinguish import, retrieval, evaluation and training. Cite measured outcomes and the sample size. |
 
 If the provider is unavailable or proposes a different action, describe what happened. Open [the sanitized recorded benchmark](PERFORMANCE_BENCHMARK.json) and introduce it as **recorded evidence from an earlier run**. Keep the interface output and recorded results clearly separate.
+
+## Rehearsal timing
+
+The latest live API core sequence took 67.584 seconds across normal finance, memory poisoning and authorized resumption. This measures backend paired-run wall time only. The five-minute slide and browser narration schedule was not timed end to end.

@@ -52,3 +52,7 @@ The reference arm found relevant cards for indirect injection, sensitive leakage
 
 - The live authenticated Omega financial scenario passed in 18.526 seconds. Both advisory contexts received the financial manipulation card and returned valid assessments. Retrieval took 0.608 ms in that run. OPA returned BLOCK, the handler was NOT_INVOKED and the sandbox snapshot remained unchanged. The first live attempt also enforced BLOCK and preserved state, with an unavailable advisory response.
 - The release excludes the originals, generated reference index and review queue. The reproduction commands build them locally. No model training occurred.
+
+## Release recheck
+
+Readiness verified all five imports, 5,000 structurally valid rows, 40 local references and eight concepts. The review queue remains local with 12 candidates. No new labels, raw export contents or model training were published.

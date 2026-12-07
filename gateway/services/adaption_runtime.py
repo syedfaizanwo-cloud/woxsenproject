@@ -107,7 +107,13 @@ class Provider:
                     )
             except (APIConnectionError, APIStatusError, TimeoutError) as error:
                 code = getattr(error, "status_code", None)
-                retryable = code is None or code == 429 or 500 <= code < 600
+                if code == 429:
+                    retry_after = error.response.headers.get("Retry-After", "").strip()
+                    seconds = int(retry_after) if re.fullmatch(r"[0-9]{1,6}", retry_after) else None
+                    guidance = (f"Wait at least {seconds} seconds before starting another run."
+                                if seconds else "Wait for the provider cooldown before starting another run.")
+                    raise ProviderFailure(f"Adaption rate limited inference (HTTP 429). {guidance}") from None
+                retryable = code is None or 500 <= code < 600
                 if attempt == 1 or not retryable:
                     raise ProviderFailure(f"Adaption inference unavailable (HTTP {code or 'transport'}).") from None
                 await asyncio.sleep(.25)

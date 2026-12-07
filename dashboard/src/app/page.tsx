@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ShieldCheck,
@@ -66,6 +67,9 @@ export default function LoginPage() {
           <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-600/[0.09] blur-[120px]" />
           <div className="pointer-events-none absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-red-600/[0.07] blur-[120px]" />
 
+          <Link href="/landing" className="absolute left-5 top-4 z-20 text-sm text-slate-300 underline-offset-4 hover:underline">
+            Project overview
+          </Link>
           <div className="relative z-10 w-full max-w-md">
             <motion.div
               initial={{ y: -15, opacity: 0 }}
